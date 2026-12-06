@@ -313,6 +313,17 @@ export function WorkReader({ body, originalWork = null }: WorkReaderProps) {
               ))}
             </div>
           </div>
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+            <span className="godekan-meta">Экспорт:</span>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="godekan-btn"
+            >
+              Печать / Сохранить в PDF
+            </button>
+          </div>
         </div>
       )}
 

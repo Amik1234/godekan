@@ -20,10 +20,27 @@ export interface SearchAuthorHit {
   rankTitle: string;
 }
 
+export interface SearchPostHit {
+  id: string;
+  title: string;
+  slug: string;
+  typeLabel: string;
+  excerpt: string;
+}
+
+export interface SearchIssueHit {
+  id: string;
+  title: string;
+  slug: string;
+  issueNumber: number;
+}
+
 export interface SearchCatalogResult {
   query: string;
   works: SearchWorkHit[];
   authors: SearchAuthorHit[];
+  posts: SearchPostHit[];
+  issues: SearchIssueHit[];
   unavailable: boolean;
 }
 
@@ -35,7 +52,14 @@ export async function searchCatalog(params: {
   const variants = expandDagestaniVariants(normalized);
 
   if (variants.length === 0) {
-    return { query: "", works: [], authors: [], unavailable: false };
+    return {
+      query: "",
+      works: [],
+      authors: [],
+      posts: [],
+      issues: [],
+      unavailable: false,
+    };
   }
 
   try {
@@ -74,7 +98,20 @@ export async function searchCatalog(params: {
       );
     }
 
-    const [worksRes, usersRes] = await Promise.all([
+    const postVariantClauses: Where[] = [];
+    const issueVariantClauses: Where[] = [];
+    for (const variant of variants) {
+      postVariantClauses.push(
+        { title: { like: variant } },
+        { body: { like: variant } },
+      );
+      issueVariantClauses.push(
+        { title: { like: variant } },
+        { editorialNote: { like: variant } },
+      );
+    }
+
+    const [worksRes, usersRes, postsRes, issuesRes] = await Promise.all([
       payload.find({
         collection: "works",
         where: workWhere,
@@ -87,6 +124,32 @@ export async function searchCatalog(params: {
         collection: "users",
         where: { or: userVariantClauses },
         limit: 20,
+        depth: 0,
+        overrideAccess: false,
+      }),
+      payload.find({
+        collection: "posts",
+        where: {
+          and: [
+            { status: { equals: "published" } },
+            { or: postVariantClauses },
+          ],
+        },
+        sort: "-publishedAt",
+        limit: 20,
+        depth: 0,
+        overrideAccess: false,
+      }),
+      payload.find({
+        collection: "journal-issues",
+        where: {
+          and: [
+            { status: { equals: "published" } },
+            { or: issueVariantClauses },
+          ],
+        },
+        sort: "-issueNumber",
+        limit: 10,
         depth: 0,
         overrideAccess: false,
       }),
@@ -129,9 +192,38 @@ export async function searchCatalog(params: {
       };
     });
 
-    return { query: normalized, works, authors, unavailable: false };
+    const posts: SearchPostHit[] = postsRes.docs.map((doc) => {
+      const p = doc as unknown as Record<string, unknown>;
+      const body = typeof p.body === "string" ? p.body.replace(/\s+/g, " ").trim() : "";
+      return {
+        id: String(p.id ?? ""),
+        title: typeof p.title === "string" ? p.title : "",
+        slug: typeof p.slug === "string" ? p.slug : "",
+        typeLabel: p.type === "news" ? "Новость" : p.type === "guide" ? "Памятка" : "Блог",
+        excerpt: body.length > 140 ? `${body.slice(0, 140).trimEnd()}...` : body,
+      };
+    });
+
+    const issues: SearchIssueHit[] = issuesRes.docs.map((doc) => {
+      const i = doc as unknown as Record<string, unknown>;
+      return {
+        id: String(i.id ?? ""),
+        title: typeof i.title === "string" ? i.title : "Выпуск журнала",
+        slug: typeof i.slug === "string" ? i.slug : "",
+        issueNumber: typeof i.issueNumber === "number" ? i.issueNumber : 1,
+      };
+    });
+
+    return { query: normalized, works, authors, posts, issues, unavailable: false };
   } catch (error) {
     console.error("Search catalog failed:", error);
-    return { query: normalized, works: [], authors: [], unavailable: true };
+    return {
+      query: normalized,
+      works: [],
+      authors: [],
+      posts: [],
+      issues: [],
+      unavailable: true,
+    };
   }
 }

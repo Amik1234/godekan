@@ -134,6 +134,49 @@ export default async function SearchPage(props: {
               </ul>
             )}
           </section>
+
+          <section className="godekan-card">
+            <h2 style={{ marginBottom: "0.75rem" }}>
+              Блоги и новости ({result.posts.length})
+            </h2>
+            {result.posts.length === 0 ? (
+              <p className="godekan-muted">По запросу «{result.query}» записей не найдено.</p>
+            ) : (
+              <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "0.75rem" }}>
+                {result.posts.map((p) => (
+                  <li key={p.id}>
+                    <span className="godekan-kicker">{p.typeLabel}</span>{" "}
+                    <Link
+                      href={p.typeLabel === "Новость" ? `/news#${p.slug}` : `/posts#${p.slug}`}
+                      className="godekan-link"
+                    >
+                      {p.title}
+                    </Link>
+                    {p.excerpt && <p className="godekan-muted" style={{ margin: "0.2rem 0 0" }}>{p.excerpt}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="godekan-card">
+            <h2 style={{ marginBottom: "0.75rem" }}>
+              Выпуски журнала ({result.issues.length})
+            </h2>
+            {result.issues.length === 0 ? (
+              <p className="godekan-muted">По запросу «{result.query}» выпусков не найдено.</p>
+            ) : (
+              <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "0.5rem" }}>
+                {result.issues.map((iss) => (
+                  <li key={iss.id}>
+                    <Link href={`/journal/${iss.slug}`} className="godekan-link">
+                      Выпуск №{iss.issueNumber}: {iss.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       )}
     </main>

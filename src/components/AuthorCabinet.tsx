@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { WORK_GENRES, type WorkGenre, type WorkStatus } from "@/collections/Works";
 import type {
+  CabinetPostItem,
   CabinetUser,
   CabinetWorkItem,
   OriginalWorkOption,
@@ -20,18 +21,27 @@ const STATUS_LABELS: Record<WorkStatus, string> = {
 export function AuthorCabinet({
   user,
   initialWorks,
+  initialPosts = [],
   initialPendingWorks = [],
   originalOptions = [],
 }: {
   user: CabinetUser;
   initialWorks: CabinetWorkItem[];
+  initialPosts?: CabinetPostItem[];
   initialPendingWorks?: CabinetWorkItem[];
   originalOptions?: OriginalWorkOption[];
 }) {
   const router = useRouter();
   const [works, setWorks] = useState<CabinetWorkItem[]>(initialWorks);
+  const [posts, setPosts] = useState<CabinetPostItem[]>(initialPosts);
   const [pendingWorks, setPendingWorks] = useState<CabinetWorkItem[]>(initialPendingWorks);
-  const [tab, setTab] = useState<"works" | "new" | "moderation" | "profile">("works");
+  const [tab, setTab] = useState<"works" | "new" | "blogs" | "moderation" | "profile">("works");
+
+  // Blog post state
+  const [blogTitle, setBlogTitle] = useState("");
+  const [blogBody, setBlogBody] = useState("");
+  const [blogStatus, setBlogStatus] = useState<"draft" | "published">("published");
+  const [blogPending, setBlogPending] = useState(false);
 
   // New / Edit work state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -146,6 +156,59 @@ export function AuthorCabinet({
     }
   }
 
+  async function handleSaveBlog(e: FormEvent) {
+    e.preventDefault();
+    setBlogPending(true);
+    setWorkError(null);
+    setWorkMessage(null);
+    try {
+      const res = await fetch("/api/cabinet/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: blogTitle, body: blogBody, status: blogStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setWorkError(data.error ?? "Не удалось сохранить запись в блоге.");
+        return;
+      }
+      const saved = data.post as Record<string, unknown>;
+      setPosts((prev) => [
+        {
+          id: String(saved.id ?? ""),
+          title: String(saved.title ?? blogTitle),
+          slug: String(saved.slug ?? ""),
+          body: String(saved.body ?? blogBody),
+          status: saved.status === "published" ? "published" : "draft",
+        },
+        ...prev,
+      ]);
+      setBlogTitle("");
+      setBlogBody("");
+      setWorkMessage("Запись в блоге сохранена.");
+      router.refresh();
+    } catch {
+      setWorkError("Ошибка соединения с сервером.");
+    } finally {
+      setBlogPending(false);
+    }
+  }
+
+  async function handleDeleteBlog(id: string) {
+    try {
+      const res = await fetch(`/api/cabinet/posts/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setWorkError(data.error ?? "Не удалось удалить запись.");
+        return;
+      }
+      setPosts((prev) => prev.filter((p) => p.id !== id));
+      router.refresh();
+    } catch {
+      setWorkError("Ошибка соединения с сервером.");
+    }
+  }
+
   async function handleSaveProfile(e: FormEvent) {
     e.preventDefault();
     setProfilePending(true);
@@ -243,6 +306,15 @@ export function AuthorCabinet({
             className={tab === "new" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
           >
             {editingId ? "Редактирование" : "Новое произведение"}
+          </button>
+        )}
+        {user.canPublish && (
+          <button
+            type="button"
+            onClick={() => setTab("blogs")}
+            className={tab === "blogs" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+          >
+            Мои блоги ({posts.length})
           </button>
         )}
         {user.canModerate && (
@@ -480,6 +552,90 @@ export function AuthorCabinet({
               )}
             </div>
           </form>
+        </section>
+      )}
+
+      {tab === "blogs" && user.canPublish && (
+        <section className="godekan-card" style={{ display: "grid", gap: "1.25rem" }}>
+          <div>
+            <h2 style={{ marginBottom: "0.75rem" }}>Новая запись в блог</h2>
+            <form onSubmit={handleSaveBlog} style={{ display: "grid", gap: "0.85rem" }}>
+              <input
+                type="text"
+                required
+                value={blogTitle}
+                onChange={(e) => setBlogTitle(e.target.value)}
+                placeholder="Заголовок заметки"
+                style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+              />
+              <textarea
+                required
+                rows={5}
+                value={blogBody}
+                onChange={(e) => setBlogBody(e.target.value)}
+                placeholder="Мысли о литературе, заметки о работе над текстами..."
+                style={{ padding: "0.6rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+              />
+              <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
+                <select
+                  value={blogStatus}
+                  onChange={(e) => setBlogStatus(e.target.value === "draft" ? "draft" : "published")}
+                  style={{ padding: "0.5rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+                >
+                  <option value="published">Опубликовать сразу</option>
+                  <option value="draft">Черновик</option>
+                </select>
+                <button type="submit" disabled={blogPending} className="godekan-btn godekan-btn-primary">
+                  {blogPending ? "Сохранение..." : "Сохранить запись"}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <h3 style={{ marginBottom: "0.6rem" }}>Мои записи</h3>
+            {posts.length === 0 ? (
+              <p className="godekan-muted">Записей в блоге пока нет.</p>
+            ) : (
+              <div style={{ display: "grid", gap: "0.75rem" }}>
+                {posts.map((p) => (
+                  <article
+                    key={p.id}
+                    style={{
+                      borderBottom: "1px solid var(--border-stone)",
+                      paddingBottom: "0.6rem",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: "1rem",
+                      alignItems: "center",
+                    }}
+                  >
+                    <div>
+                      <span className="godekan-kicker">
+                        {p.status === "published" ? "Опубликовано" : "Черновик"}
+                      </span>
+                      <h4 style={{ margin: "0.15rem 0 0" }}>
+                        {p.status === "published" && p.slug ? (
+                          <Link href={`/posts#${p.slug}`} className="godekan-link">
+                            {p.title}
+                          </Link>
+                        ) : (
+                          p.title
+                        )}
+                      </h4>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBlog(p.id)}
+                      className="godekan-btn"
+                    >
+                      Удалить
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       )}
 

@@ -43,9 +43,18 @@ export interface OriginalWorkOption {
   title: string;
 }
 
+export interface CabinetPostItem {
+  id: string;
+  title: string;
+  slug: string;
+  body: string;
+  status: "draft" | "published";
+}
+
 export interface CabinetDataResult {
   user: CabinetUser | null;
   works: CabinetWorkItem[];
+  posts: CabinetPostItem[];
   pendingWorks: CabinetWorkItem[];
   originalOptions: OriginalWorkOption[];
   notifications: CabinetNotification[];
@@ -108,6 +117,7 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
       return {
         user: null,
         works: [],
+        posts: [],
         pendingWorks: [],
         originalOptions: [],
         notifications: [],
@@ -131,10 +141,24 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
       canModerate,
     };
 
-    const [worksRes, publishedRes, pendingRes] = await Promise.all([
+    const [worksRes, postsRes, publishedRes, pendingRes] = await Promise.all([
       payload.find({
         collection: "works",
         where: { author: { equals: user.id } },
+        sort: "-updatedAt",
+        limit: 100,
+        depth: 0,
+        user,
+        overrideAccess: false,
+      }),
+      payload.find({
+        collection: "posts",
+        where: {
+          and: [
+            { author: { equals: user.id } },
+            { type: { equals: "blog" } },
+          ],
+        },
         sort: "-updatedAt",
         limit: 100,
         depth: 0,
@@ -248,9 +272,21 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
       activeDuels,
     });
 
+    const userPosts: CabinetPostItem[] = postsRes.docs.map((doc) => {
+      const p = doc as unknown as Record<string, unknown>;
+      return {
+        id: String(p.id ?? ""),
+        title: typeof p.title === "string" ? p.title : "",
+        slug: typeof p.slug === "string" ? p.slug : "",
+        body: typeof p.body === "string" ? p.body : "",
+        status: p.status === "published" ? "published" : "draft",
+      };
+    });
+
     return {
       user: cabinetUser,
       works: userWorks,
+      posts: userPosts,
       pendingWorks: pendingList,
       originalOptions: publishedRes.docs.map((doc) => {
         const d = doc as unknown as Record<string, unknown>;
@@ -267,6 +303,7 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
     return {
       user: null,
       works: [],
+      posts: [],
       pendingWorks: [],
       originalOptions: [],
       notifications: [],

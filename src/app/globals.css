@@ -322,3 +322,22 @@ textarea {
     max-width: calc(100vw - 2rem);
   }
 }
+
+@media print {
+  .godekan-header,
+  .godekan-footer,
+  .godekan-reader-toolbar,
+  .godekan-no-print {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .godekan-shell {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}

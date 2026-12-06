@@ -5,7 +5,7 @@ import { getCabinetData } from "@/lib/cabinet/queries";
 export const dynamic = "force-dynamic";
 
 export default async function CabinetPage() {
-  const { user, works, pendingWorks, originalOptions, notifications, unavailable } =
+  const { user, works, posts, pendingWorks, originalOptions, notifications, unavailable } =
     await getCabinetData();
 
   return (
@@ -61,6 +61,7 @@ export default async function CabinetPage() {
           <AuthorCabinet
             user={user}
             initialWorks={works}
+            initialPosts={posts}
             initialPendingWorks={pendingWorks}
             originalOptions={originalOptions}
           />

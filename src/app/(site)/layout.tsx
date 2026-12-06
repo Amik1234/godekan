@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Inter, Noto_Serif } from "next/font/google";
 import type { ReactNode } from "react";
@@ -37,7 +38,12 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             <span>
               «Бумажный годекан» – литературный журнал и сообщество авторов
             </span>
-            <span>Проза, поэзия и критика на 9 языках</span>
+            <nav style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }} aria-label="Ссылки подвала">
+              <Link href="/about" style={{ color: "inherit" }}>О клубе и правила</Link>
+              <Link href="/poster" style={{ color: "inherit" }}>Памятка авторам</Link>
+              <Link href="/privacy" style={{ color: "inherit" }}>Политика данных (152-ФЗ)</Link>
+              <Link href="/search" style={{ color: "inherit" }}>Поиск</Link>
+            </nav>
           </div>
         </footer>
       </body>
