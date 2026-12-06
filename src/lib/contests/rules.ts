@@ -48,12 +48,28 @@ export function hasAuthorFilter(where: unknown): boolean {
   }
   const record = where as Record<string, unknown>;
   for (const key of Object.keys(record)) {
-    if (key === "author" || key.startsWith("author.")) {
+    const lowerKey = key.toLowerCase();
+    if (lowerKey === "author" || lowerKey.startsWith("author.")) {
       return true;
     }
-    if ((key === "and" || key === "or") && hasAuthorFilter(record[key])) {
+    if ((lowerKey === "and" || lowerKey === "or") && hasAuthorFilter(record[key])) {
       return true;
     }
+  }
+  return false;
+}
+
+/**
+ * Checks whether a Payload `sort` parameter references `author`.
+ */
+export function hasAuthorSort(sort: unknown): boolean {
+  if (typeof sort === "string") {
+    return sort
+      .split(",")
+      .some((part) => part.trim().replace(/^-/, "").toLowerCase().startsWith("author"));
+  }
+  if (Array.isArray(sort)) {
+    return sort.some((item) => hasAuthorSort(item));
   }
   return false;
 }

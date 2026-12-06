@@ -3,6 +3,7 @@ import { canPublishWork, getUserRole, isModeratorOrAdmin } from "../lib/access/r
 import {
   extractRelationId,
   hasAuthorFilter,
+  hasAuthorSort,
   isContestStage,
   maskBlindEntry,
   type ContestStage,
@@ -32,7 +33,7 @@ export const ContestEntries: CollectionConfig = {
   hooks: {
     beforeOperation: [
       async ({ args, operation, req }) => {
-        if (operation !== "read") {
+        if (operation !== "read" && operation !== "count" && operation !== "readDistinct") {
           return args;
         }
         if (req.context?.internal) {
@@ -46,13 +47,16 @@ export const ContestEntries: CollectionConfig = {
         }
 
         const where = "where" in args ? args.where : undefined;
-        if (!hasAuthorFilter(where)) {
+        const sort = "sort" in args ? args.sort : undefined;
+        const filteringByAuthor = hasAuthorFilter(where);
+        const sortingByAuthor = hasAuthorSort(sort);
+        if (!filteringByAuthor && !sortingByAuthor) {
           return args;
         }
 
         if (!req.payload) {
           throw new APIError(
-            "Фильтрация по автору недоступна до завершения конкурса.",
+            "Фильтрация и сортировка по автору недоступны до завершения конкурса.",
             403,
           );
         }
@@ -68,15 +72,15 @@ export const ContestEntries: CollectionConfig = {
         const finishedContestIds = finishedContests.docs.map((doc) => doc.id);
         if (finishedContestIds.length === 0) {
           throw new APIError(
-            "Фильтрация по автору недоступна до завершения конкурса.",
+            "Фильтрация и сортировка по автору недоступны до завершения конкурса.",
             403,
           );
         }
 
-        if ("where" in args && where) {
-          args.where = {
-            and: [where, { contest: { in: finishedContestIds } }],
-          };
+        if ("where" in args) {
+          args.where = where
+            ? { and: [where, { contest: { in: finishedContestIds } }] }
+            : { contest: { in: finishedContestIds } };
         }
 
         return args;

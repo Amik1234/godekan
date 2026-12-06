@@ -147,8 +147,14 @@ function toDuelItem(doc: Record<string, unknown>): DuelItem {
       typeof doc.votingDeadline === "string" ? doc.votingDeadline : null,
     challengerText,
     opponentText,
-    hasChallengerText: challengerText.trim().length > 0,
-    hasOpponentText: opponentText.trim().length > 0,
+    hasChallengerText:
+      typeof doc.hasChallengerText === "boolean"
+        ? doc.hasChallengerText
+        : challengerText.trim().length > 0,
+    hasOpponentText:
+      typeof doc.hasOpponentText === "boolean"
+        ? doc.hasOpponentText
+        : opponentText.trim().length > 0,
     winner: isDuelWinnerSide(doc.winner) ? doc.winner : null,
     createdAt: typeof doc.createdAt === "string" ? doc.createdAt : undefined,
   };

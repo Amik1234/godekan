@@ -81,10 +81,18 @@ export const Duels: CollectionConfig = {
             return data;
           }
 
-          // Participants cannot reassign challenger, opponent, or winner directly.
+          // Participants cannot reassign challenger, opponent, winner, or setup metadata after creation.
           data.challenger = originalDoc.challenger;
           data.opponent = originalDoc.opponent ?? null;
           data.winner = originalDoc.winner ?? null;
+          data.title = originalDoc.title;
+          data.genre = originalDoc.genre;
+          data.language = originalDoc.language;
+          data.submissionDeadline = originalDoc.submissionDeadline;
+          data.votingDeadline = originalDoc.votingDeadline;
+          if (currentStatus !== "writing") {
+            data.topic = originalDoc.topic;
+          }
 
           if (
             data.status !== undefined &&
@@ -144,6 +152,36 @@ export const Duels: CollectionConfig = {
         }
 
         return data;
+      },
+    ],
+    afterRead: [
+      ({ doc, req }) => {
+        if (!doc || req.context?.internal) {
+          return doc;
+        }
+        const status = isDuelStatus(doc.status) ? doc.status : "open";
+        if (status !== "open" && status !== "writing") {
+          return doc;
+        }
+        if (isModeratorOrAdmin(getUserRole(req.user))) {
+          return doc;
+        }
+
+        const viewerId = req.user ? String(req.user.id) : "";
+        const challengerId = String(extractRelationId(doc.challenger) ?? "");
+        const opponentId = String(extractRelationId(doc.opponent) ?? "");
+        const hasChallengerText =
+          typeof doc.challengerText === "string" && doc.challengerText.trim().length > 0;
+        const hasOpponentText =
+          typeof doc.opponentText === "string" && doc.opponentText.trim().length > 0;
+
+        return {
+          ...doc,
+          hasChallengerText,
+          hasOpponentText,
+          challengerText: viewerId && viewerId === challengerId ? doc.challengerText : "",
+          opponentText: viewerId && viewerId === opponentId ? doc.opponentText : "",
+        };
       },
     ],
   },

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   canCastContestVote,
   hasAuthorFilter,
+  hasAuthorSort,
   maskBlindEntry,
   computeContestStandings,
 } from "@/lib/contests/rules";
@@ -51,7 +52,18 @@ describe("blind contest rules", () => {
         and: [{ contest: { equals: "c1" } }, { or: [{ author: { equals: "u1" } }] }],
       }),
     ).toBe(true);
+    expect(
+      hasAuthorFilter({
+        AND: [{ contest: { equals: "c1" } }, { OR: [{ author: { equals: "u1" } }] }],
+      }),
+    ).toBe(true);
     expect(hasAuthorFilter({ contest: { equals: "c1" } })).toBe(false);
     expect(hasAuthorFilter(undefined)).toBe(false);
+  });
+
+  it("detects author sort references", () => {
+    expect(hasAuthorSort("author")).toBe(true);
+    expect(hasAuthorSort(["-createdAt", "-author"])).toBe(true);
+    expect(hasAuthorSort("-createdAt")).toBe(false);
   });
 });

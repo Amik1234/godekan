@@ -18,6 +18,9 @@ function getErrorStatus(error: unknown): number {
 }
 
 function getErrorMessage(error: unknown, fallback: string): string {
+  if (getErrorStatus(error) >= 500) {
+    return fallback;
+  }
   if (error instanceof Error && error.message) {
     return error.message;
   }

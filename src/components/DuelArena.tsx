@@ -53,7 +53,7 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
 
     setPending(true);
     try {
-      const response = await fetch("/api/duels", {
+      const response = await fetch("/api/duels/challenge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -317,7 +317,7 @@ export function DuelArena({
     setFeedback(null);
     setActionPending(true);
     try {
-      const response = await fetch(`/api/duels/${duel.id}`, {
+      const response = await fetch(`/api/duels/${duel.id}/action`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
