@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { WORK_GENRES, type WorkGenre, type WorkStatus } from "@/collections/Works";
-import type { CabinetUser, CabinetWorkItem } from "@/lib/cabinet/queries";
+import type {
+  CabinetUser,
+  CabinetWorkItem,
+  OriginalWorkOption,
+} from "@/lib/cabinet/queries";
 import { LANGUAGE_LABELS, LANGUAGES, type LanguageSlug } from "@/lib/languages";
 
 const STATUS_LABELS: Record<WorkStatus, string> = {
@@ -16,13 +20,18 @@ const STATUS_LABELS: Record<WorkStatus, string> = {
 export function AuthorCabinet({
   user,
   initialWorks,
+  initialPendingWorks = [],
+  originalOptions = [],
 }: {
   user: CabinetUser;
   initialWorks: CabinetWorkItem[];
+  initialPendingWorks?: CabinetWorkItem[];
+  originalOptions?: OriginalWorkOption[];
 }) {
   const router = useRouter();
   const [works, setWorks] = useState<CabinetWorkItem[]>(initialWorks);
-  const [tab, setTab] = useState<"works" | "new" | "profile">("works");
+  const [pendingWorks, setPendingWorks] = useState<CabinetWorkItem[]>(initialPendingWorks);
+  const [tab, setTab] = useState<"works" | "new" | "moderation" | "profile">("works");
 
   // New / Edit work state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -31,6 +40,7 @@ export function AuthorCabinet({
   const [genre, setGenre] = useState<WorkGenre>("prose");
   const [language, setLanguage] = useState<LanguageSlug>("russian");
   const [status, setStatus] = useState<WorkStatus>("draft");
+  const [originalWorkId, setOriginalWorkId] = useState("");
   const [workMessage, setWorkMessage] = useState<string | null>(null);
   const [workError, setWorkError] = useState<string | null>(null);
   const [workPending, setWorkPending] = useState(false);
@@ -50,6 +60,7 @@ export function AuthorCabinet({
     setGenre(w.genre);
     setLanguage(w.language);
     setStatus(w.status);
+    setOriginalWorkId(w.originalWorkId);
     setWorkError(null);
     setWorkMessage(null);
     setTab("new");
@@ -62,6 +73,7 @@ export function AuthorCabinet({
     setGenre("prose");
     setLanguage("russian");
     setStatus("draft");
+    setOriginalWorkId("");
   }
 
   async function handleSaveWork(e: FormEvent) {
@@ -76,7 +88,14 @@ export function AuthorCabinet({
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, body, genre, language, status }),
+        body: JSON.stringify({
+          title,
+          body,
+          genre,
+          language,
+          status,
+          originalWork: originalWorkId || null,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -93,6 +112,7 @@ export function AuthorCabinet({
         genre: (saved.genre as WorkGenre) ?? genre,
         language: (saved.language as LanguageSlug) ?? language,
         status: (saved.status as WorkStatus) ?? status,
+        originalWorkId,
       };
 
       setWorks((prev) =>
@@ -174,6 +194,35 @@ export function AuthorCabinet({
     }
   }
 
+  async function handleModerate(workId: string, nextStatus: "published" | "draft") {
+    setWorkError(null);
+    setWorkMessage(null);
+    try {
+      const res = await fetch(`/api/cabinet/works/${workId}/moderate`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setWorkError(data.error ?? "Не удалось изменить статус.");
+        return;
+      }
+      setPendingWorks((prev) => prev.filter((item) => item.id !== workId));
+      setWorks((prev) =>
+        prev.map((item) => (item.id === workId ? { ...item, status: nextStatus } : item)),
+      );
+      setWorkMessage(
+        nextStatus === "published"
+          ? "Произведение одобрено и опубликовано."
+          : "Произведение возвращено в черновики.",
+      );
+      router.refresh();
+    } catch {
+      setWorkError("Ошибка соединения с сервером.");
+    }
+  }
+
   return (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -194,6 +243,15 @@ export function AuthorCabinet({
             className={tab === "new" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
           >
             {editingId ? "Редактирование" : "Новое произведение"}
+          </button>
+        )}
+        {user.canModerate && (
+          <button
+            type="button"
+            onClick={() => setTab("moderation")}
+            className={tab === "moderation" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+          >
+            На проверке ({pendingWorks.length})
           </button>
         )}
         <button
@@ -363,6 +421,25 @@ export function AuthorCabinet({
                   )}
                 </select>
               </label>
+              {originalOptions.length > 0 && (
+                <label style={{ display: "grid", gap: "0.35rem" }}>
+                  <span>Оригинал (если это перевод, необязательно)</span>
+                  <select
+                    value={originalWorkId}
+                    onChange={(e) => setOriginalWorkId(e.target.value)}
+                    style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+                  >
+                    <option value="">Без привязки к оригиналу</option>
+                    {originalOptions
+                      .filter((opt) => opt.id !== editingId)
+                      .map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.title}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
             </div>
 
             <label style={{ display: "grid", gap: "0.35rem" }}>
@@ -403,6 +480,57 @@ export function AuthorCabinet({
               )}
             </div>
           </form>
+        </section>
+      )}
+
+      {tab === "moderation" && user.canModerate && (
+        <section className="godekan-card">
+          <h2 style={{ marginBottom: "0.75rem" }}>Произведения на проверке</h2>
+          {pendingWorks.length === 0 ? (
+            <p className="godekan-muted">Очередь проверки пуста.</p>
+          ) : (
+            <div style={{ display: "grid", gap: "1rem" }}>
+              {pendingWorks.map((w) => (
+                <article
+                  key={w.id}
+                  style={{
+                    borderBottom: "1px solid var(--border-stone)",
+                    paddingBottom: "0.9rem",
+                    display: "grid",
+                    gap: "0.5rem",
+                  }}
+                >
+                  <div>
+                    <p className="godekan-kicker" style={{ marginBottom: "0.2rem" }}>
+                      {LANGUAGE_LABELS[w.language]} ·{" "}
+                      {WORK_GENRES.find((g) => g.slug === w.genre)?.label ?? w.genre}
+                      {w.authorName ? ` · ${w.authorName}` : ""}
+                    </p>
+                    <h3 style={{ margin: 0 }}>{w.title}</h3>
+                  </div>
+                  <p className="godekan-muted" style={{ margin: 0, whiteSpace: "pre-line" }}>
+                    {w.body.length > 260 ? `${w.body.slice(0, 260).trimEnd()}...` : w.body}
+                  </p>
+                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      onClick={() => handleModerate(w.id, "published")}
+                      className="godekan-btn godekan-btn-primary"
+                    >
+                      Опубликовать
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleModerate(w.id, "draft")}
+                      className="godekan-btn"
+                    >
+                      Вернуть в черновики
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

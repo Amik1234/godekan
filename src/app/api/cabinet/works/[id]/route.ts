@@ -42,7 +42,14 @@ export async function PATCH(
       id,
       user,
       overrideAccess: false,
-      data: check.data,
+      data: {
+        title: check.data.title,
+        body: check.data.body,
+        genre: check.data.genre,
+        language: check.data.language,
+        status: check.data.status,
+        originalWork: check.data.originalWork,
+      },
     });
 
     return NextResponse.json({ work: updated }, { status: 200 });

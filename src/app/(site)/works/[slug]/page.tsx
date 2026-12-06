@@ -215,7 +215,14 @@ export default async function WorkPage({ params }: WorkPageProps) {
           )}
         </header>
 
-        <WorkReader body={work.body} />
+        <WorkReader
+          body={work.body}
+          originalWork={
+            work.originalWork?.body
+              ? { title: work.originalWork.title, body: work.originalWork.body }
+              : null
+          }
+        />
       </article>
 
       <WorkInteractions

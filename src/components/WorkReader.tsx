@@ -16,6 +16,7 @@ import {
 
 interface WorkReaderProps {
   body: string;
+  originalWork?: { title: string; body: string } | null;
 }
 
 const THEME_STYLES: Record<
@@ -42,7 +43,7 @@ const THEME_STYLES: Record<
   },
 };
 
-export function WorkReader({ body }: WorkReaderProps) {
+export function WorkReader({ body, originalWork = null }: WorkReaderProps) {
   const chapters = useMemo(() => parseWorkChapters(body), [body]);
   const hasMultipleChapters = chapters.length > 1;
 
@@ -51,6 +52,7 @@ export function WorkReader({ body }: WorkReaderProps) {
   const [theme, setTheme] = useState<ReaderTheme>("paper");
   const [menuOpen, setMenuOpen] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
   const [activeChapterIdx, setActiveChapterIdx] = useState<number | "all">(
     hasMultipleChapters ? 0 : "all",
   );
@@ -148,14 +150,25 @@ export function WorkReader({ body }: WorkReaderProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          className="godekan-btn"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          Настройки читалки {menuOpen ? "▴" : "▾"}
-        </button>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+          {originalWork?.body && (
+            <button
+              type="button"
+              className={showOriginal ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+              onClick={() => setShowOriginal((prev) => !prev)}
+            >
+              {showOriginal ? "Скрыть оригинал" : "Оригинал рядом"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="godekan-btn"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            Настройки читалки {menuOpen ? "▴" : "▾"}
+          </button>
+        </div>
       </div>
 
       {hasMultipleChapters && chaptersOpen && (
@@ -305,27 +318,59 @@ export function WorkReader({ body }: WorkReaderProps) {
 
       <div
         style={{
-          padding: theme === "paper" ? "0" : "1.25rem",
-          borderRadius: theme === "paper" ? "0" : "8px",
-          backgroundColor: themeStyle.backgroundColor,
-          color: themeStyle.color,
-          border: theme === "paper" ? "none" : `1px solid ${themeStyle.borderColor}`,
-          fontFamily: "var(--font-serif)",
-          fontSize: `${fontSize}px`,
-          lineHeight,
-          transition: "background-color 0.2s ease, color 0.2s ease",
+          display: showOriginal && originalWork?.body ? "grid" : "block",
+          gridTemplateColumns:
+            showOriginal && originalWork?.body
+              ? "repeat(auto-fit, minmax(280px, 1fr))"
+              : undefined,
+          gap: "1.5rem",
         }}
       >
-        {visibleChapters.map((ch) => (
-          <section key={ch.id} id={ch.id} style={{ marginBottom: "1.75rem" }}>
-            {hasMultipleChapters && (
-              <h2 style={{ fontSize: "1.25em", margin: "0 0 0.75rem", color: "inherit" }}>
-                {ch.title}
-              </h2>
-            )}
-            <div style={{ whiteSpace: "pre-wrap" }}>{ch.content}</div>
-          </section>
-        ))}
+        <div
+          style={{
+            padding: theme === "paper" ? "0" : "1.25rem",
+            borderRadius: theme === "paper" ? "0" : "8px",
+            backgroundColor: themeStyle.backgroundColor,
+            color: themeStyle.color,
+            border: theme === "paper" ? "none" : `1px solid ${themeStyle.borderColor}`,
+            fontFamily: "var(--font-serif)",
+            fontSize: `${fontSize}px`,
+            lineHeight,
+            transition: "background-color 0.2s ease, color 0.2s ease",
+          }}
+        >
+          {visibleChapters.map((ch) => (
+            <section key={ch.id} id={ch.id} style={{ marginBottom: "1.75rem" }}>
+              {hasMultipleChapters && (
+                <h2 style={{ fontSize: "1.25em", margin: "0 0 0.75rem", color: "inherit" }}>
+                  {ch.title}
+                </h2>
+              )}
+              <div style={{ whiteSpace: "pre-wrap" }}>{ch.content}</div>
+            </section>
+          ))}
+        </div>
+
+        {showOriginal && originalWork?.body && (
+          <aside
+            aria-label="Текст оригинала"
+            style={{
+              padding: "1.25rem",
+              borderRadius: "8px",
+              backgroundColor: "var(--bg-stone)",
+              border: "1px solid var(--border-stone)",
+              fontFamily: "var(--font-serif)",
+              fontSize: `${fontSize}px`,
+              lineHeight,
+              color: "var(--ink-primary)",
+            }}
+          >
+            <p className="godekan-kicker" style={{ marginTop: 0, marginBottom: "0.5rem" }}>
+              Оригинал: {originalWork.title}
+            </p>
+            <div style={{ whiteSpace: "pre-wrap" }}>{originalWork.body}</div>
+          </aside>
+        )}
       </div>
 
       {hasMultipleChapters && activeChapterIdx !== "all" && (

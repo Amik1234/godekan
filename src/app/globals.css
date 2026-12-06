@@ -310,3 +310,15 @@ textarea {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+@media (max-width: 640px) {
+  .godekan-reader-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+  }
+
+  .godekan-nav-dropdown {
+    max-width: calc(100vw - 2rem);
+  }
+}

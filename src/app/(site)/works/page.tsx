@@ -221,7 +221,7 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
               {work.body && (
                 <p
                   style={{
-                    margin: 0,
+                    margin: "0 0 0.65rem",
                     fontSize: "0.95rem",
                     color: "#3d342c",
                   }}
@@ -231,6 +231,11 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
                     : work.body}
                 </p>
               )}
+              <div style={{ fontSize: "0.85rem", color: "#7a6d61", display: "flex", gap: "0.9rem", flexWrap: "wrap" }}>
+                {work.chapterCount > 1 && <span>Глав: {work.chapterCount}</span>}
+                <span>Реакций: {work.reactionCount}</span>
+                <span>Комментариев: {work.commentCount}</span>
+              </div>
             </li>
           ))}
         </ul>

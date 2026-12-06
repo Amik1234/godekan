@@ -52,7 +52,12 @@ export async function POST(request: Request) {
       user,
       overrideAccess: false,
       data: {
-        ...check.data,
+        title: check.data.title,
+        body: check.data.body,
+        genre: check.data.genre,
+        language: check.data.language,
+        status: check.data.status,
+        ...(check.data.originalWork ? { originalWork: check.data.originalWork } : {}),
         slug: `${baseSlug}-${Date.now().toString(36)}`,
         author: Number(user.id),
       },

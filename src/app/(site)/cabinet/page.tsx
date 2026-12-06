@@ -5,7 +5,8 @@ import { getCabinetData } from "@/lib/cabinet/queries";
 export const dynamic = "force-dynamic";
 
 export default async function CabinetPage() {
-  const { user, works, unavailable } = await getCabinetData();
+  const { user, works, pendingWorks, originalOptions, unavailable } =
+    await getCabinetData();
 
   return (
     <main className="godekan-container" style={{ paddingBlock: "2rem" }}>
@@ -40,7 +41,12 @@ export default async function CabinetPage() {
           </div>
         </div>
       ) : (
-        <AuthorCabinet user={user} initialWorks={works} />
+        <AuthorCabinet
+          user={user}
+          initialWorks={works}
+          initialPendingWorks={pendingWorks}
+          originalOptions={originalOptions}
+        />
       )}
     </main>
   );

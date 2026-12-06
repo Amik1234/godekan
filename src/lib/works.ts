@@ -2,6 +2,7 @@ import { getPayload, type Where } from "payload";
 import configPromise from "@payload-config";
 import type { WorkGenre, WorkStatus } from "@/collections/Works";
 import type { LanguageSlug } from "@/lib/languages";
+import { parseWorkChapters } from "@/lib/readerPrefs";
 
 export interface WorkAuthorRef {
   id: string | number;
@@ -13,6 +14,7 @@ export interface OriginalWorkRef {
   id: string | number;
   title: string;
   slug: string | null;
+  body?: string;
 }
 
 export interface WorkItem {
@@ -25,6 +27,9 @@ export interface WorkItem {
   status: WorkStatus;
   author: WorkAuthorRef | null;
   originalWork: OriginalWorkRef | null;
+  chapterCount: number;
+  reactionCount: number;
+  commentCount: number;
 }
 
 function toAuthorRef(value: unknown): WorkAuthorRef | null {
@@ -52,17 +57,19 @@ function toOriginalWorkRef(value: unknown): OriginalWorkRef | null {
       id: record.id as string | number,
       title: typeof record.title === "string" ? record.title : "Оригинал",
       slug: typeof record.slug === "string" ? record.slug : null,
+      body: typeof record.body === "string" ? record.body : undefined,
     };
   }
   return null;
 }
 
 function toWorkItem(doc: Record<string, unknown>): WorkItem {
+  const body = typeof doc.body === "string" ? doc.body : "";
   return {
     id: doc.id as string | number,
     title: typeof doc.title === "string" ? doc.title : "Без названия",
     slug: typeof doc.slug === "string" ? doc.slug : String(doc.id ?? ""),
-    body: typeof doc.body === "string" ? doc.body : "",
+    body,
     genre: (typeof doc.genre === "string" ? doc.genre : "prose") as WorkGenre,
     language: (typeof doc.language === "string"
       ? doc.language
@@ -72,6 +79,9 @@ function toWorkItem(doc: Record<string, unknown>): WorkItem {
       : "draft") as WorkStatus,
     author: toAuthorRef(doc.author),
     originalWork: toOriginalWorkRef(doc.originalWork),
+    chapterCount: parseWorkChapters(body).length,
+    reactionCount: 0,
+    commentCount: 0,
   };
 }
 
@@ -110,10 +120,58 @@ export async function listPublishedWorks(filters?: {
       overrideAccess: false,
     });
 
+    const items = result.docs.map((doc) =>
+      toWorkItem(doc as unknown as Record<string, unknown>),
+    );
+    const workIds = items.map((w) => w.id);
+
+    if (workIds.length > 0) {
+      const [reactionsRes, commentsRes] = await Promise.all([
+        payload.find({
+          collection: "reactions",
+          where: { work: { in: workIds } },
+          limit: 2000,
+          depth: 0,
+          overrideAccess: false,
+        }),
+        payload.find({
+          collection: "comments",
+          where: { work: { in: workIds } },
+          limit: 2000,
+          depth: 0,
+          overrideAccess: false,
+        }),
+      ]);
+
+      const reactionCounts = new Map<string, number>();
+      for (const r of reactionsRes.docs) {
+        const rec = r as unknown as Record<string, unknown>;
+        const wid =
+          rec.work && typeof rec.work === "object" && "id" in rec.work
+            ? String((rec.work as { id: unknown }).id)
+            : String(rec.work ?? "");
+        if (wid) reactionCounts.set(wid, (reactionCounts.get(wid) ?? 0) + 1);
+      }
+
+      const commentCounts = new Map<string, number>();
+      for (const c of commentsRes.docs) {
+        const rec = c as unknown as Record<string, unknown>;
+        const wid =
+          rec.work && typeof rec.work === "object" && "id" in rec.work
+            ? String((rec.work as { id: unknown }).id)
+            : String(rec.work ?? "");
+        if (wid) commentCounts.set(wid, (commentCounts.get(wid) ?? 0) + 1);
+      }
+
+      for (const item of items) {
+        const key = String(item.id);
+        item.reactionCount = reactionCounts.get(key) ?? 0;
+        item.commentCount = commentCounts.get(key) ?? 0;
+      }
+    }
+
     return {
-      works: result.docs.map((doc) =>
-        toWorkItem(doc as unknown as Record<string, unknown>),
-      ),
+      works: items,
       unavailable: false,
     };
   } catch (error) {

@@ -8,6 +8,7 @@ export interface CabinetWorkPayload {
   genre: WorkGenre;
   language: LanguageSlug;
   status: WorkStatus;
+  originalWork: number | null;
 }
 
 export interface CabinetProfilePayload {
@@ -56,6 +57,16 @@ export function validateCabinetWorkInput(raw: Record<string, unknown>):
     }
   }
 
+  const rawOriginal = raw.originalWork;
+  const parsedOriginal =
+    rawOriginal === null || rawOriginal === undefined || rawOriginal === ""
+      ? null
+      : Number(rawOriginal);
+  const originalWork =
+    parsedOriginal !== null && Number.isInteger(parsedOriginal) && parsedOriginal > 0
+      ? parsedOriginal
+      : null;
+
   return {
     valid: true,
     data: {
@@ -64,6 +75,7 @@ export function validateCabinetWorkInput(raw: Record<string, unknown>):
       genre: genre as WorkGenre,
       language: language as LanguageSlug,
       status,
+      originalWork,
     },
   };
 }
