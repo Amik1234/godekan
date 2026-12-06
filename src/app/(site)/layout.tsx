@@ -23,7 +23,12 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Бумажный годекан",
   description:
-    "Литературный журнал и сообщество авторов на языках Дагестана и русском языке",
+    "Живое слово гор. Литературный круг и альманах на языках Дагестана и русском языке",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
@@ -54,8 +59,15 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         <div className="godekan-shell">{children}</div>
         <footer className="godekan-footer">
           <div className="godekan-footer-inner">
-            <span>
-              «Бумажный годекан» – литературный журнал и сообщество авторов
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
+              <img
+                src="/images/godekan-emblem.svg"
+                alt=""
+                width={22}
+                height={22}
+                style={{ borderRadius: "4px" }}
+              />
+              «Бумажный годекан» – живое слово гор · литературный круг Дагестана
             </span>
             <nav style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }} aria-label="Ссылки подвала">
               <Link href="/about" style={{ color: "inherit" }}>О клубе и правила</Link>

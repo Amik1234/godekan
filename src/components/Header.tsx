@@ -118,9 +118,18 @@ export function Header({
     <header className="godekan-header">
       <div className="godekan-header-inner">
         <Link href="/" className="godekan-brand">
-          <span className="godekan-brand-title">Бумажный годекан</span>
-          <span className="godekan-brand-sub">
-            Литературный журнал и сообщество авторов
+          <img
+            src="/images/godekan-emblem.svg"
+            alt=""
+            width={40}
+            height={40}
+            className="godekan-brand-emblem"
+          />
+          <span className="godekan-brand-text">
+            <span className="godekan-brand-title">Бумажный годекан</span>
+            <span className="godekan-brand-sub">
+              Живое слово гор · Литературный круг Дагестана
+            </span>
           </span>
         </Link>
 
