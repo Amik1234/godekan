@@ -155,8 +155,8 @@ export async function POST(req: Request, context: RouteContext) {
     const created = await payload.create({
       collection: "contest-votes",
       data: {
-        contest: contest.id,
-        entry: entry.id,
+        contest: Number(contest.id),
+        entry: Number(entry.id),
         voter: user.id,
         score: rawScore,
         reviewText: reviewText || undefined,

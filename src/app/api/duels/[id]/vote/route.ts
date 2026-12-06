@@ -127,7 +127,7 @@ export async function POST(req: Request, context: RouteContext) {
     const vote = await payload.create({
       collection: "duel-votes",
       data: {
-        duel: duel.id,
+        duel: Number(duel.id),
         voter: user.id,
         side,
       },

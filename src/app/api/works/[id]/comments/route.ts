@@ -235,7 +235,7 @@ export async function POST(req: Request, context: RouteContext) {
     data: {
       work: workId,
       author: user.id,
-      parent: validParentId,
+      parent: validParentId !== undefined ? Number(validParentId) : undefined,
       body: trimmedBody,
       isHidden: false,
     },

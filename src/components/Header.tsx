@@ -6,10 +6,13 @@ import { usePathname } from "next/navigation";
 const NAV_ITEMS = [
   { href: "/", label: "Главная" },
   { href: "/works", label: "Произведения" },
+  { href: "/journal", label: "Журнал" },
   { href: "/top", label: "ТОП" },
   { href: "/contests", label: "Конкурсы" },
   { href: "/duels", label: "Дуэли" },
   { href: "/tournaments", label: "Турниры" },
+  { href: "/nominations", label: "Номинации" },
+  { href: "/honor-board", label: "Доска почета" },
   { href: "/hall-of-fame", label: "Зал славы" },
   { href: "/posts", label: "Блоги" },
   { href: "/news", label: "Новости" },

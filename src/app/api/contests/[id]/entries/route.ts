@@ -128,7 +128,7 @@ export async function POST(req: Request, context: RouteContext) {
     const created = await payload.create({
       collection: "contest-entries",
       data: {
-        contest: contest.id,
+        contest: Number(contest.id),
         title,
         body,
         language: language as LanguageSlug,

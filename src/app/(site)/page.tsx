@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GENRE_LABELS } from "@/collections/Works";
+import { listPublishedIssues } from "@/lib/journal/queries";
 import { LANGUAGE_LABELS, LANGUAGES } from "@/lib/languages";
 import { formatPostDate, listPublishedPosts } from "@/lib/posts";
 import { listTopWorks } from "@/lib/topWorks";
@@ -14,13 +15,16 @@ function makeExcerpt(body: string, maxLength = 150): string {
 }
 
 export default async function HomePage() {
-  const [topResult, worksResult, blogsResult, newsResult] = await Promise.all([
-    listTopWorks({ period: "month" }),
-    listPublishedWorks(),
-    listPublishedPosts("blog"),
-    listPublishedPosts("news"),
-  ]);
+  const [topResult, worksResult, blogsResult, newsResult, journalResult] =
+    await Promise.all([
+      listTopWorks({ period: "month" }),
+      listPublishedWorks(),
+      listPublishedPosts("blog"),
+      listPublishedPosts("news"),
+      listPublishedIssues(1),
+    ]);
 
+  const latestIssue = journalResult.issues[0] ?? null;
   const featuredWorks = topResult.items.slice(0, 4);
   const recentWorks = worksResult.works.slice(0, 6);
   const recentBlogs = blogsResult.posts.slice(0, 3);
@@ -106,6 +110,33 @@ export default async function HomePage() {
             Лента публикаций временно недоступна: не удалось подключиться к базе
             данных. Попробуйте обновить страницу позже.
           </p>
+        </section>
+      )}
+
+      {latestIssue && (
+        <section className="godekan-card" aria-labelledby="latest-issue-heading">
+          <p className="godekan-kicker">Свежий выпуск журнала · №{latestIssue.issueNumber}</p>
+          <h2 id="latest-issue-heading" style={{ margin: "0.25rem 0 0.5rem" }}>
+            <Link href={`/journal/${latestIssue.slug}`} className="godekan-link">
+              {latestIssue.title}
+            </Link>
+          </h2>
+          {latestIssue.editorialNote && (
+            <p style={{ margin: "0 0 0.75rem", color: "var(--ink-secondary)" }}>
+              {latestIssue.editorialNote}
+            </p>
+          )}
+          <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+            <Link href={`/journal/${latestIssue.slug}`} className="godekan-pill">
+              Читать выпуск
+            </Link>
+            <a
+              href={`/api/journal/${latestIssue.slug}/export?format=epub`}
+              className="godekan-pill"
+            >
+              Скачать EPUB
+            </a>
+          </div>
         </section>
       )}
 
