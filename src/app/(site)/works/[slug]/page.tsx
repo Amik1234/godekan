@@ -57,6 +57,7 @@ export async function generateMetadata({
       title: work.title,
       description,
       type: "article",
+      ...(work.coverUrl ? { images: [work.coverUrl] } : {}),
     },
   };
 }
@@ -214,7 +215,23 @@ export default async function WorkPage({ params }: WorkPageProps) {
           borderTop: "3px solid var(--accent-indigo)",
         }}
       >
-        <header style={{ marginBottom: "1.5rem" }}>
+        <header style={{ marginBottom: "1.5rem", display: "flex", gap: "1.25rem", alignItems: "flex-start", flexWrap: "wrap" }}>
+          {work.coverUrl && (
+            <img
+              src={work.coverUrl}
+              alt={`Обложка: ${work.title}`}
+              style={{
+                width: "140px",
+                aspectRatio: "2 / 3",
+                objectFit: "cover",
+                borderRadius: "8px",
+                border: "1px solid var(--border-stone)",
+                boxShadow: "0 8px 22px rgba(0, 0, 0, 0.16)",
+                flexShrink: 0,
+              }}
+            />
+          )}
+          <div style={{ flex: "1 1 260px", minWidth: 0 }}>
           <h1 className="godekan-h1" style={{ margin: "0 0 0.5rem" }}>
             {work.title}
           </h1>
@@ -279,6 +296,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
             >
               Версия для печати / PDF
             </a>
+          </div>
           </div>
         </header>
 

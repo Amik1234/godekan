@@ -26,6 +26,8 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${GODEKAN_PORT:-3100}:3000"
+    volumes:
+      - godekan_media_data:/app/media
     environment:
       DATABASE_URI: postgresql://${POSTGRES_USER:-godekan}:${POSTGRES_PASSWORD:-godekan}@postgres:5432/${POSTGRES_DB:-godekan}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET}
@@ -40,3 +42,4 @@ services:
 
 volumes:
   godekan_postgres_data:
+  godekan_media_data:

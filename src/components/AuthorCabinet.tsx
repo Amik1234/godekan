@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { WORK_GENRES, type WorkGenre, type WorkStatus } from "@/collections/Works";
 import type {
   CabinetPostItem,
@@ -51,6 +51,9 @@ export function AuthorCabinet({
   const [language, setLanguage] = useState<LanguageSlug>("russian");
   const [status, setStatus] = useState<WorkStatus>("draft");
   const [originalWorkId, setOriginalWorkId] = useState("");
+  const [coverImageId, setCoverImageId] = useState("");
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [workMessage, setWorkMessage] = useState<string | null>(null);
   const [workError, setWorkError] = useState<string | null>(null);
   const [workPending, setWorkPending] = useState(false);
@@ -71,6 +74,8 @@ export function AuthorCabinet({
     setLanguage(w.language);
     setStatus(w.status);
     setOriginalWorkId(w.originalWorkId);
+    setCoverImageId(w.coverImageId);
+    setCoverUrl(w.coverUrl);
     setWorkError(null);
     setWorkMessage(null);
     setTab("new");
@@ -84,6 +89,38 @@ export function AuthorCabinet({
     setLanguage("russian");
     setStatus("draft");
     setOriginalWorkId("");
+    setCoverImageId("");
+    setCoverUrl(null);
+  }
+
+  async function handleCoverFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCoverUploading(true);
+    setWorkError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      if (title.trim()) {
+        formData.append("alt", title.trim());
+      }
+      const res = await fetch("/api/cabinet/cover", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setWorkError(data.error ?? "Не удалось загрузить обложку.");
+        return;
+      }
+      setCoverImageId(String(data.media?.id ?? ""));
+      setCoverUrl(typeof data.media?.url === "string" && data.media.url ? data.media.url : null);
+    } catch {
+      setWorkError("Ошибка соединения при загрузке обложки.");
+    } finally {
+      setCoverUploading(false);
+      e.target.value = "";
+    }
   }
 
   async function handleSaveWork(e: FormEvent) {
@@ -105,6 +142,7 @@ export function AuthorCabinet({
           language,
           status,
           originalWork: originalWorkId || null,
+          coverImage: coverImageId ? Number(coverImageId) : null,
         }),
       });
       const data = await res.json();
@@ -123,6 +161,8 @@ export function AuthorCabinet({
         language: (saved.language as LanguageSlug) ?? language,
         status: (saved.status as WorkStatus) ?? status,
         originalWorkId,
+        coverImageId,
+        coverUrl,
       };
 
       setWorks((prev) =>
@@ -512,6 +552,51 @@ export function AuthorCabinet({
                   </select>
                 </label>
               )}
+            </div>
+
+            <div style={{ display: "grid", gap: "0.45rem" }}>
+              <span>Обложка книги (необязательно, JPG/PNG/WebP до 5 МБ)</span>
+              <div style={{ display: "flex", gap: "0.9rem", alignItems: "center", flexWrap: "wrap" }}>
+                {coverUrl && (
+                  <img
+                    src={coverUrl}
+                    alt={title || "Обложка книги"}
+                    style={{
+                      width: "72px",
+                      height: "108px",
+                      objectFit: "cover",
+                      borderRadius: "6px",
+                      border: "1px solid var(--border-stone)",
+                    }}
+                  />
+                )}
+                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                    disabled={coverUploading}
+                    onChange={handleCoverFileChange}
+                  />
+                  {coverUploading && (
+                    <span className="godekan-muted" style={{ fontSize: "0.88rem" }}>
+                      Загрузка обложки...
+                    </span>
+                  )}
+                  {coverUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCoverImageId("");
+                        setCoverUrl(null);
+                      }}
+                      className="godekan-btn"
+                      style={{ minHeight: "34px", padding: "0.3rem 0.7rem", fontSize: "0.85rem" }}
+                    >
+                      Убрать обложку
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <label style={{ display: "grid", gap: "0.35rem" }}>

@@ -27,6 +27,7 @@ export interface WorkItem {
   status: WorkStatus;
   author: WorkAuthorRef | null;
   originalWork: OriginalWorkRef | null;
+  coverUrl: string | null;
   chapterCount: number;
   reactionCount: number;
   commentCount: number;
@@ -63,6 +64,14 @@ function toOriginalWorkRef(value: unknown): OriginalWorkRef | null {
   return null;
 }
 
+function toCoverUrl(value: unknown): string | null {
+  if (value && typeof value === "object" && "url" in value) {
+    const url = (value as { url?: unknown }).url;
+    if (typeof url === "string" && url.trim()) return url;
+  }
+  return null;
+}
+
 function toWorkItem(doc: Record<string, unknown>): WorkItem {
   const body = typeof doc.body === "string" ? doc.body : "";
   return {
@@ -79,6 +88,7 @@ function toWorkItem(doc: Record<string, unknown>): WorkItem {
       : "draft") as WorkStatus,
     author: toAuthorRef(doc.author),
     originalWork: toOriginalWorkRef(doc.originalWork),
+    coverUrl: toCoverUrl(doc.coverImage),
     chapterCount: parseWorkChapters(body).length,
     reactionCount: 0,
     commentCount: 0,

@@ -9,6 +9,7 @@ export interface CabinetWorkPayload {
   language: LanguageSlug;
   status: WorkStatus;
   originalWork: number | null;
+  coverImage: number | null;
 }
 
 export interface CabinetProfilePayload {
@@ -67,6 +68,16 @@ export function validateCabinetWorkInput(raw: Record<string, unknown>):
       ? parsedOriginal
       : null;
 
+  const rawCover = raw.coverImage;
+  const parsedCover =
+    rawCover === null || rawCover === undefined || rawCover === ""
+      ? null
+      : Number(rawCover);
+  const coverImage =
+    parsedCover !== null && Number.isInteger(parsedCover) && parsedCover > 0
+      ? parsedCover
+      : null;
+
   return {
     valid: true,
     data: {
@@ -76,6 +87,7 @@ export function validateCabinetWorkInput(raw: Record<string, unknown>):
       language: language as LanguageSlug,
       status,
       originalWork,
+      coverImage,
     },
   };
 }

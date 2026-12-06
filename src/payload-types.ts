@@ -80,6 +80,7 @@ export interface Config {
     tournaments: Tournament;
     'journal-issues': JournalIssue;
     nominations: Nomination;
+    media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -100,6 +101,7 @@ export interface Config {
     tournaments: TournamentsSelect<false> | TournamentsSelect<true>;
     'journal-issues': JournalIssuesSelect<false> | JournalIssuesSelect<true>;
     nominations: NominationsSelect<false> | NominationsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -184,9 +186,29 @@ export interface Work {
   language: 'russian' | 'tabasaran' | 'avar' | 'lezgin' | 'dargin' | 'azerbaijani' | 'kumyk' | 'lak' | 'other';
   author: number | User;
   originalWork?: (number | null) | Work;
+  coverImage?: (number | null) | Media;
   status: 'draft' | 'pending' | 'published';
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -459,6 +481,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'nominations';
         value: number | Nomination;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -543,6 +569,7 @@ export interface WorksSelect<T extends boolean = true> {
   language?: T;
   author?: T;
   originalWork?: T;
+  coverImage?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -719,6 +746,24 @@ export interface NominationsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -49,6 +49,7 @@ export async function PATCH(
         language: check.data.language,
         status: check.data.status,
         originalWork: check.data.originalWork,
+        coverImage: check.data.coverImage,
       },
     });
 

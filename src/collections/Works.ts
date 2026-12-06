@@ -218,6 +218,13 @@ export const Works: CollectionConfig = {
       label: "Оригинал (для перевода)",
     },
     {
+      name: "coverImage",
+      type: "upload",
+      relationTo: "media",
+      required: false,
+      label: "Обложка книги",
+    },
+    {
       name: "status",
       type: "select",
       required: true,

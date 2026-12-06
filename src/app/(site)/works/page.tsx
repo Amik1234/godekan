@@ -134,7 +134,24 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
           }}
         >
           {works.map((work) => (
-            <li key={work.id} className="godekan-card" style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+            <li key={work.id} className="godekan-card" style={{ display: "flex", gap: "0.9rem", alignItems: "flex-start" }}>
+              {work.coverUrl && (
+                <Link href={`/works/${work.slug}`} style={{ flexShrink: 0 }}>
+                  <img
+                    src={work.coverUrl}
+                    alt={`Обложка: ${work.title}`}
+                    style={{
+                      width: "76px",
+                      height: "114px",
+                      objectFit: "cover",
+                      borderRadius: "6px",
+                      border: "1px solid var(--border-stone)",
+                      display: "block",
+                    }}
+                  />
+                </Link>
+              )}
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem", flex: 1, minWidth: 0 }}>
               <div className="godekan-meta">
                 <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
                 {" · "}
@@ -180,6 +197,7 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
                 {work.chapterCount > 1 && <span>Глав: {work.chapterCount}</span>}
                 <span>Реакций: {work.reactionCount}</span>
                 <span>Комментариев: {work.commentCount}</span>
+              </div>
               </div>
             </li>
           ))}

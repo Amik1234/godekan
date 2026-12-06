@@ -35,6 +35,8 @@ export interface CabinetWorkItem {
   language: LanguageSlug;
   status: WorkStatus;
   originalWorkId: string;
+  coverImageId: string;
+  coverUrl: string | null;
   authorName?: string;
 }
 
@@ -74,6 +76,18 @@ function mapWorkItem(doc: Record<string, unknown>): CabinetWorkItem {
       ? (doc.author as Record<string, unknown>)
       : null;
 
+  const rawCover = doc.coverImage;
+  const coverImageId =
+    rawCover && typeof rawCover === "object" && "id" in rawCover
+      ? String((rawCover as { id: unknown }).id)
+      : rawCover !== undefined && rawCover !== null
+        ? String(rawCover)
+        : "";
+  const coverUrl =
+    rawCover && typeof rawCover === "object" && "url" in rawCover && typeof (rawCover as { url?: unknown }).url === "string"
+      ? (rawCover as { url: string }).url
+      : null;
+
   return {
     id: String(doc.id ?? ""),
     title: typeof doc.title === "string" ? doc.title : "",
@@ -83,6 +97,8 @@ function mapWorkItem(doc: Record<string, unknown>): CabinetWorkItem {
     language: (typeof doc.language === "string" ? doc.language : "russian") as LanguageSlug,
     status: (typeof doc.status === "string" ? doc.status : "draft") as WorkStatus,
     originalWorkId,
+    coverImageId,
+    coverUrl,
     authorName:
       authorObj && typeof authorObj.name === "string" ? authorObj.name : undefined,
   };

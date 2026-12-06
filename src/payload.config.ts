@@ -10,6 +10,7 @@ import { Contests } from "./collections/Contests";
 import { ContestVotes } from "./collections/ContestVotes";
 import { Duels } from "./collections/Duels";
 import { JournalIssues } from "./collections/JournalIssues";
+import { Media } from "./collections/Media";
 import { Nominations } from "./collections/Nominations";
 import { DuelVotes } from "./collections/DuelVotes";
 import { Posts } from "./collections/Posts";
@@ -40,6 +41,7 @@ export default buildConfig({
     Tournaments,
     JournalIssues,
     Nominations,
+    Media,
   ],
   editor: lexicalEditor(),
   i18n: {
