@@ -65,7 +65,12 @@ function isRouteActive(pathname: string, href: string): boolean {
 export function Header({
   currentUser = null,
 }: {
-  currentUser?: { id: string; name: string; notificationCount?: number } | null;
+  currentUser?: {
+    id: string;
+    name: string;
+    notificationCount?: number;
+    canAccessAdmin?: boolean;
+  } | null;
 }) {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
@@ -243,14 +248,16 @@ export function Header({
                       ? ` (${currentUser.notificationCount})`
                       : ""}
                   </Link>
-                  <Link
-                    href="/admin"
-                    role="menuitem"
-                    className="godekan-nav-dropdown-link"
-                    onClick={() => setOpenGroup(null)}
-                  >
-                    Админ-панель
-                  </Link>
+                  {currentUser.canAccessAdmin && (
+                    <Link
+                      href="/admin"
+                      role="menuitem"
+                      className="godekan-nav-dropdown-link"
+                      onClick={() => setOpenGroup(null)}
+                    >
+                      Админ-панель
+                    </Link>
+                  )}
                   <button
                     type="button"
                     role="menuitem"

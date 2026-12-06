@@ -1,5 +1,11 @@
 import type { CollectionConfig } from "payload";
-import { GODEKAN_RANKS, ROLE_LABELS, type UserRole } from "../lib/access/roles";
+import {
+  GODEKAN_RANKS,
+  ROLE_LABELS,
+  getUserRole,
+  isModeratorOrAdmin,
+  type UserRole,
+} from "../lib/access/roles";
 
 function isAdminRole(user: unknown): boolean {
   return Boolean(
@@ -42,6 +48,7 @@ export const Users: CollectionConfig = {
     ],
   },
   access: {
+    admin: ({ req }) => isModeratorOrAdmin(getUserRole(req.user)),
     read: () => true,
     create: () => true,
     update: ({ req, id }) => {

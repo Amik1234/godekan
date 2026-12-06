@@ -92,6 +92,7 @@ export async function getCurrentHeaderUser(): Promise<{
   id: string;
   name: string;
   notificationCount: number;
+  canAccessAdmin: boolean;
 } | null> {
   try {
     const reqHeaders = await headers();
@@ -140,6 +141,7 @@ export async function getCurrentHeaderUser(): Promise<{
       id: String(user.id),
       name: typeof rec.name === "string" && rec.name.trim() ? rec.name : "Участник",
       notificationCount,
+      canAccessAdmin: canModerate,
     };
   } catch {
     return null;
