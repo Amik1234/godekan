@@ -576,11 +576,11 @@ export function DuelArena({
           </h2>
           <p className="godekan-meta" style={{ margin: "0 0 0.75rem" }}>
             <span>
-              Текст инициатора: {duel.challengerText ? "сдан" : "в работе"}
+              Текст инициатора: {duel.hasChallengerText ? "сдан" : "в работе"}
             </span>
             {" · "}
             <span>
-              Текст соперника: {duel.opponentText ? "сдан" : "в работе"}
+              Текст соперника: {duel.hasOpponentText ? "сдан" : "в работе"}
             </span>
           </p>
 

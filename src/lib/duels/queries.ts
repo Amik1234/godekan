@@ -1,6 +1,10 @@
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
-import type { GodekanRank } from "@/lib/access/roles";
+import {
+  getUserRole,
+  isModeratorOrAdmin,
+  type GodekanRank,
+} from "@/lib/access/roles";
 import {
   computeContestStandings,
   extractRelationId,
@@ -37,6 +41,8 @@ export interface DuelItem {
   votingDeadline: string | null;
   challengerText: string;
   opponentText: string;
+  hasChallengerText: boolean;
+  hasOpponentText: boolean;
   winner: DuelWinnerSide | null;
   createdAt?: string;
 }
@@ -119,6 +125,10 @@ function isDuelWinnerSide(value: unknown): value is DuelWinnerSide {
 function toDuelItem(doc: Record<string, unknown>): DuelItem {
   const status: DuelStatus = isDuelStatus(doc.status) ? doc.status : "open";
   const genre: DuelGenre = doc.genre === "poetry" ? "poetry" : "prose";
+  const challengerText =
+    typeof doc.challengerText === "string" ? doc.challengerText : "";
+  const opponentText =
+    typeof doc.opponentText === "string" ? doc.opponentText : "";
 
   return {
     id: doc.id as string | number,
@@ -135,11 +145,56 @@ function toDuelItem(doc: Record<string, unknown>): DuelItem {
       typeof doc.submissionDeadline === "string" ? doc.submissionDeadline : null,
     votingDeadline:
       typeof doc.votingDeadline === "string" ? doc.votingDeadline : null,
-    challengerText:
-      typeof doc.challengerText === "string" ? doc.challengerText : "",
-    opponentText: typeof doc.opponentText === "string" ? doc.opponentText : "",
+    challengerText,
+    opponentText,
+    hasChallengerText: challengerText.trim().length > 0,
+    hasOpponentText: opponentText.trim().length > 0,
     winner: isDuelWinnerSide(doc.winner) ? doc.winner : null,
     createdAt: typeof doc.createdAt === "string" ? doc.createdAt : undefined,
+  };
+}
+
+/**
+ * Redacts rival submission texts before voting starts so participants
+ * cannot read each other's drafts in serialized RSC props.
+ */
+export function projectDuelForViewer(
+  duel: DuelItem,
+  viewerId: string | number | null,
+  isModerator = false,
+): DuelItem {
+  const hasChallengerText =
+    duel.hasChallengerText || duel.challengerText.trim().length > 0;
+  const hasOpponentText =
+    duel.hasOpponentText || duel.opponentText.trim().length > 0;
+
+  const canRevealAll =
+    duel.status === "voting" || duel.status === "finished" || isModerator;
+
+  if (canRevealAll) {
+    return {
+      ...duel,
+      hasChallengerText,
+      hasOpponentText,
+    };
+  }
+
+  const viewerKey =
+    viewerId !== null && viewerId !== undefined ? String(viewerId) : null;
+  const challengerId = duel.challenger ? String(duel.challenger.id) : null;
+  const opponentId = duel.opponent ? String(duel.opponent.id) : null;
+
+  const canSeeChallenger =
+    viewerKey !== null && challengerId !== null && viewerKey === challengerId;
+  const canSeeOpponent =
+    viewerKey !== null && opponentId !== null && viewerKey === opponentId;
+
+  return {
+    ...duel,
+    challengerText: canSeeChallenger ? duel.challengerText : "",
+    opponentText: canSeeOpponent ? duel.opponentText : "",
+    hasChallengerText,
+    hasOpponentText,
   };
 }
 
@@ -295,7 +350,11 @@ export async function listDuels(options?: {
 
     return {
       duels: result.docs.map((doc) =>
-        toDuelItem(doc as unknown as Record<string, unknown>),
+        projectDuelForViewer(
+          toDuelItem(doc as unknown as Record<string, unknown>),
+          null,
+          false,
+        ),
       ),
       totalDocs: result.totalDocs,
       totalPages: result.totalPages,
@@ -350,8 +409,10 @@ export async function getDuelById(
       };
     }
 
-    const duel = toDuelItem(duelDoc as Record<string, unknown>);
+    const rawDuel = toDuelItem(duelDoc as Record<string, unknown>);
     const viewerId = extractRelationId(user);
+    const isModerator = isModeratorOrAdmin(getUserRole(user));
+    const duel = projectDuelForViewer(rawDuel, viewerId, isModerator);
     const viewerKey =
       viewerId !== null && viewerId !== undefined ? String(viewerId) : null;
 

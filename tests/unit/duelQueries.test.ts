@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { GODEKAN_RANKS } from "@/lib/access/roles";
-import { computeDuelLeaderboard } from "@/lib/duels/queries";
+import {
+  computeDuelLeaderboard,
+  projectDuelForViewer,
+  type DuelItem,
+} from "@/lib/duels/queries";
 
 describe("computeDuelLeaderboard", () => {
   const users = [
@@ -136,5 +140,67 @@ describe("computeDuelLeaderboard", () => {
     expect(ali?.points).toBe(12);
     expect(ali?.wins).toBe(4);
     expect(ali?.rank).toBe(GODEKAN_RANKS[1]); // "Рассказчик" (>= 10)
+  });
+});
+
+describe("projectDuelForViewer", () => {
+  const baseDuel: DuelItem = {
+    id: "d1",
+    title: "Спор о ветре",
+    topic: "Ветер в горах",
+    topicAgreedByChallenger: true,
+    topicAgreedByOpponent: true,
+    language: "russian",
+    genre: "prose",
+    status: "writing",
+    challenger: { id: "u1", name: "Али", slug: "ali" },
+    opponent: { id: "u2", name: "Магомед", slug: "magomed" },
+    submissionDeadline: null,
+    votingDeadline: null,
+    challengerText: "Секретный черновик инициатора",
+    opponentText: "Секретный черновик соперника",
+    hasChallengerText: true,
+    hasOpponentText: true,
+    winner: null,
+  };
+
+  it("redacts rival text during writing while keeping own text and boolean flags", () => {
+    const forChallenger = projectDuelForViewer(baseDuel, "u1", false);
+    expect(forChallenger.challengerText).toBe("Секретный черновик инициатора");
+    expect(forChallenger.opponentText).toBe("");
+    expect(forChallenger.hasChallengerText).toBe(true);
+    expect(forChallenger.hasOpponentText).toBe(true);
+
+    const forOpponent = projectDuelForViewer(baseDuel, "u2", false);
+    expect(forOpponent.challengerText).toBe("");
+    expect(forOpponent.opponentText).toBe("Секретный черновик соперника");
+    expect(forOpponent.hasChallengerText).toBe(true);
+    expect(forOpponent.hasOpponentText).toBe(true);
+  });
+
+  it("redacts both texts for non-participants and guests during writing", () => {
+    const forGuest = projectDuelForViewer(baseDuel, null, false);
+    expect(forGuest.challengerText).toBe("");
+    expect(forGuest.opponentText).toBe("");
+    expect(forGuest.hasChallengerText).toBe(true);
+    expect(forGuest.hasOpponentText).toBe(true);
+
+    const forSpectator = projectDuelForViewer(baseDuel, "u3", false);
+    expect(forSpectator.challengerText).toBe("");
+    expect(forSpectator.opponentText).toBe("");
+  });
+
+  it("reveals both texts during voting, finished, or for moderators", () => {
+    const forVoting = projectDuelForViewer(
+      { ...baseDuel, status: "voting" },
+      null,
+      false,
+    );
+    expect(forVoting.challengerText).toBe("Секретный черновик инициатора");
+    expect(forVoting.opponentText).toBe("Секретный черновик соперника");
+
+    const forMod = projectDuelForViewer(baseDuel, "mod-1", true);
+    expect(forMod.challengerText).toBe("Секретный черновик инициатора");
+    expect(forMod.opponentText).toBe("Секретный черновик соперника");
   });
 });
