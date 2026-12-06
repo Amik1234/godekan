@@ -65,9 +65,14 @@ function toOriginalWorkRef(value: unknown): OriginalWorkRef | null {
 }
 
 function toCoverUrl(value: unknown): string | null {
-  if (value && typeof value === "object" && "url" in value) {
-    const url = (value as { url?: unknown }).url;
-    if (typeof url === "string" && url.trim()) return url;
+  if (value && typeof value === "object") {
+    const record = value as { id?: unknown; url?: unknown };
+    if (typeof record.id === "number" || typeof record.id === "string") {
+      return `/api/covers/${record.id}`;
+    }
+    if (typeof record.url === "string" && record.url.trim()) {
+      return record.url;
+    }
   }
   return null;
 }
