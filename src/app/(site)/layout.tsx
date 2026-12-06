@@ -28,8 +28,27 @@ export const metadata: Metadata = {
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const currentUser = await getCurrentHeaderUser();
+  const themeInitScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem("godekan_theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var theme = (stored === "light" || stored === "dark") ? stored : (prefersDark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.style.colorScheme = theme;
+  } catch (e) {}
+})();
+`;
+
   return (
-    <html lang="ru" className={`${notoSerif.variable} ${inter.variable}`}>
+    <html
+      lang="ru"
+      className={`${notoSerif.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <Header currentUser={currentUser} />
         <div className="godekan-shell">{children}</div>

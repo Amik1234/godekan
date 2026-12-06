@@ -21,6 +21,26 @@
   --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+html[data-theme="dark"] {
+  --bg-paper: #11161d;
+  --bg-card: rgba(23, 29, 39, 0.94);
+  --bg-stone: #1c2430;
+  --bg-stone-hover: #263142;
+  --ink-primary: #f1efe8;
+  --ink-secondary: #d0cdc4;
+  --ink-muted: #9aa3b0;
+  --border-stone: #2f3949;
+  --border-strong: #465368;
+  --accent-indigo: #5b8fd4;
+  --accent-indigo-soft: rgba(91, 143, 212, 0.16);
+  --accent-ochre: #dfa053;
+  --accent-ochre-soft: rgba(223, 160, 83, 0.16);
+  --accent-terracotta: #e37b63;
+  --accent-terracotta-soft: rgba(227, 123, 99, 0.16);
+  --accent-slate: #5b8fd4;
+  --accent-slate-soft: rgba(91, 143, 212, 0.16);
+}
+
 *,
 *::before,
 *::after {
@@ -35,6 +55,7 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-serif);
   line-height: 1.65;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -53,6 +74,17 @@ body {
   background-position: center top;
   background-attachment: fixed;
   background-repeat: no-repeat;
+}
+
+html[data-theme="dark"] body {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(13, 17, 23, 0.72) 0%,
+      rgba(13, 17, 23, 0.84) 55%,
+      rgba(13, 17, 23, 0.92) 100%
+    ),
+    url("/images/mountain-bg.jpg");
 }
 
 @media (min-width: 1140px) {
@@ -172,6 +204,40 @@ textarea {
   letter-spacing: 0.01em;
 }
 
+.godekan-header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.godekan-theme-toggle,
+.godekan-mobile-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.68rem;
+  min-height: 36px;
+  border-radius: 4px;
+  border: 1px solid rgba(244, 243, 238, 0.28);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f4f3ee;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.godekan-theme-toggle:hover,
+.godekan-mobile-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--accent-ochre);
+}
+
+.godekan-mobile-toggle {
+  display: none;
+}
+
 .godekan-nav {
   display: flex;
   flex-wrap: wrap;
@@ -284,6 +350,10 @@ textarea {
   color: var(--ink-muted);
 }
 
+html[data-theme="dark"] .godekan-footer {
+  background-color: rgba(17, 22, 29, 0.94);
+}
+
 .godekan-footer-inner {
   max-width: 1040px;
   margin: 0 auto;
@@ -390,6 +460,21 @@ textarea {
   background-color: #162944;
   border-color: #162944;
   color: #ffffff;
+}
+
+html[data-theme="dark"] .godekan-btn-primary {
+  background-color: #2b558a;
+  border-color: #3f6ea9;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .godekan-btn-primary:hover:not(:disabled) {
+  background-color: #396aa8;
+  border-color: #5b8fd4;
+}
+
+html[data-theme="dark"] .godekan-ornament img {
+  filter: brightness(0.95) contrast(1.05);
 }
 
 .godekan-pill {
@@ -602,19 +687,93 @@ textarea {
   cursor: not-allowed;
 }
 
+@media (max-width: 767px) {
+  .godekan-header-inner {
+    padding: 0.75rem 1rem;
+  }
+
+  .godekan-brand-title {
+    font-size: 1.12rem;
+  }
+
+  .godekan-brand-sub {
+    font-size: 0.7rem;
+  }
+
+  .godekan-mobile-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .godekan-theme-toggle {
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .godekan-theme-label {
+    display: none;
+  }
+
+  .godekan-nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(244, 243, 238, 0.16);
+  }
+
+  .godekan-nav.is-open {
+    display: flex;
+  }
+
+  .godekan-nav-link,
+  .godekan-nav-trigger {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .godekan-nav-dropdown {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0.25rem;
+    box-shadow: none;
+  }
+
+  .godekan-shell {
+    padding: 1.25rem 0.9rem 3rem;
+  }
+
+  .godekan-hero {
+    padding: 1.15rem !important;
+  }
+
+  .godekan-card {
+    padding: 1rem;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 640px) {
   .godekan-reader-btn,
-  .godekan-btn {
+  .godekan-btn,
+  .godekan-pill {
     min-height: 44px;
   }
 
   .godekan-reader-btn {
     min-width: 44px;
     padding: 0 0.75rem;
-  }
-
-  .godekan-nav-dropdown {
-    max-width: calc(100vw - 2rem);
   }
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface NavChild {
   href: string;
@@ -74,11 +75,13 @@ export function Header({
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setOpenGroup(null);
+    setMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -121,7 +124,26 @@ export function Header({
           </span>
         </Link>
 
-        <nav ref={navRef} className="godekan-nav" aria-label="Основная навигация">
+        <div className="godekan-header-controls">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="godekan-mobile-toggle"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="godekan-main-nav"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+          >
+            <span aria-hidden="true">{mobileMenuOpen ? "✕" : "☰"}</span>
+            <span>{mobileMenuOpen ? "Закрыть" : "Меню"}</span>
+          </button>
+        </div>
+
+        <nav
+          id="godekan-main-nav"
+          ref={navRef}
+          className={mobileMenuOpen ? "godekan-nav is-open" : "godekan-nav"}
+          aria-label="Основная навигация"
+        >
           <Link
             href="/"
             className="godekan-nav-link"
