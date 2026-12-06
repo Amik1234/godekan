@@ -64,9 +64,20 @@ export const Duels: CollectionConfig = {
 
             data.opponent = req.user.id;
             data.status = "writing";
+            data.topicAgreedByOpponent = false;
+            data.title = originalDoc.title;
+            data.topic = originalDoc.topic;
+            data.language = originalDoc.language;
+            data.genre = originalDoc.genre;
+            data.submissionDeadline = originalDoc.submissionDeadline;
+            data.votingDeadline = originalDoc.votingDeadline;
+            data.topicAgreedByChallenger = Boolean(
+              originalDoc.topicAgreedByChallenger,
+            );
             data.challenger = originalDoc.challenger;
             data.winner = originalDoc.winner ?? null;
             data.challengerText = originalDoc.challengerText;
+            data.opponentText = originalDoc.opponentText;
             return data;
           }
 
@@ -90,26 +101,18 @@ export const Duels: CollectionConfig = {
             );
           }
 
-          if (
-            typeof data.topic === "string" &&
-            data.topic !== originalDoc.topic
-          ) {
-            if (isChallenger) {
-              data.topicAgreedByOpponent = false;
-            } else {
-              data.topicAgreedByChallenger = false;
-            }
-          }
+          const topicChanged =
+            typeof data.topic === "string" && data.topic !== originalDoc.topic;
 
           if (isChallenger) {
-            data.topicAgreedByOpponent = Boolean(
-              originalDoc.topicAgreedByOpponent,
-            );
+            data.topicAgreedByOpponent = topicChanged
+              ? false
+              : Boolean(originalDoc.topicAgreedByOpponent);
             data.opponentText = originalDoc.opponentText;
           } else {
-            data.topicAgreedByChallenger = Boolean(
-              originalDoc.topicAgreedByChallenger,
-            );
+            data.topicAgreedByChallenger = topicChanged
+              ? false
+              : Boolean(originalDoc.topicAgreedByChallenger);
             data.challengerText = originalDoc.challengerText;
           }
 
