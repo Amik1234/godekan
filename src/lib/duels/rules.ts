@@ -128,3 +128,17 @@ export function canVoteInDuel(params: {
     params.userId !== params.opponentId
   );
 }
+
+/**
+ * Formats an ISO date string in Russian locale for duel deadlines.
+ */
+export function formatDuelDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(parsed);
+}
