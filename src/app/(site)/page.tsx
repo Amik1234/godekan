@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { GENRE_LABELS } from "@/collections/Works";
+import { listContests } from "@/lib/contests/queries";
+import { listDuels } from "@/lib/duels/queries";
 import { listPublishedIssues } from "@/lib/journal/queries";
 import { LANGUAGE_LABELS, LANGUAGES } from "@/lib/languages";
+import { listPeople } from "@/lib/people";
 import { formatPostDate, listPublishedPosts } from "@/lib/posts";
 import { listTopWorks } from "@/lib/topWorks";
 import { listPublishedWorks } from "@/lib/works";
@@ -15,20 +18,40 @@ function makeExcerpt(body: string, maxLength = 150): string {
 }
 
 export default async function HomePage() {
-  const [topResult, worksResult, blogsResult, newsResult, journalResult] =
-    await Promise.all([
-      listTopWorks({ period: "month" }),
-      listPublishedWorks(),
-      listPublishedPosts("blog"),
-      listPublishedPosts("news"),
-      listPublishedIssues(1),
-    ]);
+  const [
+    topResult,
+    worksResult,
+    blogsResult,
+    newsResult,
+    journalResult,
+    contestsResult,
+    duelsResult,
+    peopleResult,
+  ] = await Promise.all([
+    listTopWorks({ period: "month" }),
+    listPublishedWorks(),
+    listPublishedPosts("blog"),
+    listPublishedPosts("news"),
+    listPublishedIssues(1),
+    listContests(),
+    listDuels(),
+    listPeople(),
+  ]);
 
   const latestIssue = journalResult.issues[0] ?? null;
   const featuredWorks = topResult.items.slice(0, 4);
   const recentWorks = worksResult.works.slice(0, 6);
   const recentBlogs = blogsResult.posts.slice(0, 3);
   const recentNews = newsResult.posts.slice(0, 3);
+  const activeContests = contestsResult.contests
+    .filter((c) => c.stage !== "finished")
+    .slice(0, 3);
+  const activeDuels = duelsResult.duels
+    .filter((d) => d.status === "open" || d.status === "writing" || d.status === "voting")
+    .slice(0, 3);
+  const activeLanguagesCount = new Set(
+    worksResult.works.map((w) => w.language),
+  ).size;
   const dbUnavailable =
     topResult.unavailable &&
     worksResult.unavailable &&
@@ -71,7 +94,7 @@ export default async function HomePage() {
           Пространство современной литературы Дагестана и Кавказа. Проза,
           поэзия, переводы, рецензии и авторские заметки на 9 языках.
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", marginBottom: "1rem" }}>
           <Link
             href="/works"
             style={{
@@ -89,12 +112,55 @@ export default async function HomePage() {
           >
             Читать произведения
           </Link>
+          <Link href="/cabinet" className="godekan-pill">
+            Опубликовать текст
+          </Link>
           <Link href="/top" className="godekan-pill">
             Открыть ТОП месяца
           </Link>
           <Link href="/poster" className="godekan-pill">
             Памятка авторам
           </Link>
+        </div>
+
+        <form
+          method="get"
+          action="/search"
+          style={{
+            display: "flex",
+            gap: "0.5rem",
+            flexWrap: "wrap",
+            marginBottom: "0.9rem",
+            maxWidth: "560px",
+          }}
+        >
+          <input
+            type="search"
+            name="q"
+            placeholder="Найти произведение или автора..."
+            aria-label="Поиск по библиотеке"
+            style={{
+              flex: "1 1 220px",
+              padding: "0.5rem 0.75rem",
+              borderRadius: "6px",
+              border: "1px solid var(--border-stone)",
+              backgroundColor: "var(--bg-card)",
+              fontSize: "0.92rem",
+            }}
+          />
+          <button
+            type="submit"
+            className="godekan-pill"
+            style={{ cursor: "pointer", fontWeight: 500 }}
+          >
+            Найти
+          </button>
+        </form>
+
+        <div className="godekan-meta" style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+          <span>Произведений: {worksResult.works.length}</span>
+          <span>Участников: {peopleResult.people.length}</span>
+          <span>Активных языков: {activeLanguagesCount} из {LANGUAGES.length}</span>
         </div>
       </section>
 
@@ -139,6 +205,89 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <section
+        aria-labelledby="activity-heading"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: "1rem",
+        }}
+      >
+        <div className="godekan-card">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              marginBottom: "0.65rem",
+            }}
+          >
+            <h2 id="activity-heading" style={{ fontSize: "1.25rem", margin: 0 }}>
+              Активные конкурсы
+            </h2>
+            <Link href="/contests" className="godekan-meta">
+              Все конкурсы
+            </Link>
+          </div>
+          {activeContests.length === 0 ? (
+            <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "0.95rem" }}>
+              Сейчас нет открытых конкурсов.{" "}
+              <Link href="/contests">Посмотреть архив</Link>
+            </p>
+          ) : (
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.55rem" }}>
+              {activeContests.map((contest) => (
+                <li key={String(contest.id)}>
+                  <Link href={`/contests/${contest.slug}`} style={{ fontWeight: 500 }}>
+                    {contest.title}
+                  </Link>{" "}
+                  <span className="godekan-meta">
+                    ({contest.stage === "voting" ? "идёт голосование" : "приём работ"})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="godekan-card">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              marginBottom: "0.65rem",
+            }}
+          >
+            <h2 style={{ fontSize: "1.25rem", margin: 0 }}>
+              Дуэли 2.0 на годекане
+            </h2>
+            <Link href="/duels" className="godekan-meta">
+              Все дуэли
+            </Link>
+          </div>
+          {activeDuels.length === 0 ? (
+            <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "0.95rem" }}>
+              Открытых вызовов пока нет.{" "}
+              <Link href="/duels">Бросить вызов</Link>
+            </p>
+          ) : (
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.55rem" }}>
+              {activeDuels.map((duel) => (
+                <li key={String(duel.id)}>
+                  <Link href={`/duels/${duel.id}`} style={{ fontWeight: 500 }}>
+                    {duel.title}
+                  </Link>{" "}
+                  <span className="godekan-meta">
+                    ({duel.status === "open" ? "открытый вызов" : duel.status === "voting" ? "голосование" : "написание"})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
 
       <section aria-labelledby="languages-heading">
         <div
