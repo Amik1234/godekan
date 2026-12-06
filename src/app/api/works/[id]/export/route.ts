@@ -20,10 +20,10 @@ function escapeHtml(value: string): string {
 
 export async function GET(
   request: Request,
-  context: { params: Promise<{ slug: string }> },
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { slug } = await context.params;
+    const { id: slug } = await context.params;
     const url = new URL(request.url);
     const format = (url.searchParams.get("format") ?? "txt").toLowerCase();
 
