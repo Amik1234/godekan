@@ -208,15 +208,7 @@ export function WorkInteractions({
 
   return (
     <section style={{ marginTop: "2.5rem" }}>
-      <div
-        style={{
-          padding: "1.25rem",
-          border: "1px solid #dfd6c9",
-          borderRadius: "8px",
-          backgroundColor: "#fffdf9",
-          marginBottom: "2rem",
-        }}
-      >
+      <div className="godekan-card" style={{ marginBottom: "2rem" }}>
         <h2 style={{ fontSize: "1.15rem", margin: "0 0 0.75rem" }}>
           Горские реакции
         </h2>
@@ -233,24 +225,28 @@ export function WorkInteractions({
                 disabled={isPending}
                 onClick={() => handleToggleReaction(reaction.key)}
                 aria-pressed={isActive}
+                className={isActive ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
                 style={{
-                  padding: "0.45rem 0.85rem",
-                  borderRadius: "6px",
-                  border: "1px solid #dfd6c9",
-                  backgroundColor: isActive ? "#2c221a" : "#faf7f2",
-                  color: isActive ? "#fffdf9" : "#2c221a",
                   cursor: isPending ? "wait" : "pointer",
-                  fontSize: "0.92rem",
-                  fontFamily: "inherit",
                 }}
               >
-                {reaction.label} · {count}
+                <span aria-hidden="true">{reaction.emoji}</span>
+                <span>{reaction.label}</span>
+                <span
+                  style={{
+                    opacity: isActive ? 0.9 : 0.75,
+                    fontWeight: 600,
+                    marginLeft: "0.15rem",
+                  }}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
         {reactionError && (
-          <p style={{ margin: "0.75rem 0 0", color: "#8b261d", fontSize: "0.9rem" }}>
+          <p style={{ margin: "0.75rem 0 0", color: "var(--accent-terracotta)", fontSize: "0.9rem" }}>
             {reactionError}
           </p>
         )}
