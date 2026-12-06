@@ -9,6 +9,10 @@ import {
 } from "@/lib/access/roles";
 import type { WorkGenre, WorkStatus } from "@/collections/Works";
 import type { LanguageSlug } from "@/lib/languages";
+import {
+  buildCabinetNotifications,
+  type CabinetNotification,
+} from "./notifications";
 
 export interface CabinetUser {
   id: string;
@@ -44,6 +48,7 @@ export interface CabinetDataResult {
   works: CabinetWorkItem[];
   pendingWorks: CabinetWorkItem[];
   originalOptions: OriginalWorkOption[];
+  notifications: CabinetNotification[];
   unavailable: boolean;
 }
 
@@ -105,6 +110,7 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
         works: [],
         pendingWorks: [],
         originalOptions: [],
+        notifications: [],
         unavailable: false,
       };
     }
@@ -156,14 +162,96 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
         : Promise.resolve({ docs: [] }),
     ]);
 
+    const userWorks = worksRes.docs.map((doc) =>
+      mapWorkItem(doc as unknown as Record<string, unknown>),
+    );
+    const pendingList = pendingRes.docs.map((doc) =>
+      mapWorkItem(doc as unknown as Record<string, unknown>),
+    );
+
+    const workIds = userWorks.map((w) => w.id);
+    const [commentsRes, duelsRes] = await Promise.all([
+      workIds.length > 0
+        ? payload.find({
+            collection: "comments",
+            where: {
+              and: [
+                { work: { in: workIds } },
+                { author: { not_equals: user.id } },
+              ],
+            },
+            sort: "-createdAt",
+            limit: 5,
+            depth: 1,
+            user,
+            overrideAccess: false,
+          })
+        : Promise.resolve({ docs: [] }),
+      payload.find({
+        collection: "duels",
+        where: {
+          and: [
+            { status: { in: ["writing", "voting"] } },
+            {
+              or: [
+                { challenger: { equals: user.id } },
+                { opponent: { equals: user.id } },
+              ],
+            },
+          ],
+        },
+        limit: 5,
+        depth: 0,
+        user,
+        overrideAccess: false,
+      }),
+    ]);
+
+    const workById = new Map(userWorks.map((w) => [w.id, w]));
+    const recentComments = commentsRes.docs
+      .map((c) => {
+        const rec = c as unknown as Record<string, unknown>;
+        const wid =
+          rec.work && typeof rec.work === "object" && "id" in rec.work
+            ? String((rec.work as { id: unknown }).id)
+            : String(rec.work ?? "");
+        const work = workById.get(wid);
+        if (!work || !work.slug) return null;
+        const authorObj =
+          rec.author && typeof rec.author === "object"
+            ? (rec.author as Record<string, unknown>)
+            : null;
+        return {
+          id: String(rec.id ?? ""),
+          authorName:
+            authorObj && typeof authorObj.name === "string"
+              ? authorObj.name
+              : "Читатель",
+          workTitle: work.title,
+          workSlug: work.slug,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+
+    const activeDuels = duelsRes.docs.map((d) => {
+      const rec = d as unknown as Record<string, unknown>;
+      return {
+        id: String(rec.id ?? ""),
+        title: typeof rec.title === "string" ? rec.title : "Дуэль",
+        status: typeof rec.status === "string" ? rec.status : "writing",
+      };
+    });
+
+    const notifications = buildCabinetNotifications({
+      pendingModerationCount: canModerate ? pendingList.length : 0,
+      recentComments,
+      activeDuels,
+    });
+
     return {
       user: cabinetUser,
-      works: worksRes.docs.map((doc) =>
-        mapWorkItem(doc as unknown as Record<string, unknown>),
-      ),
-      pendingWorks: pendingRes.docs.map((doc) =>
-        mapWorkItem(doc as unknown as Record<string, unknown>),
-      ),
+      works: userWorks,
+      pendingWorks: pendingList,
       originalOptions: publishedRes.docs.map((doc) => {
         const d = doc as unknown as Record<string, unknown>;
         return {
@@ -171,6 +259,7 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
           title: typeof d.title === "string" ? d.title : "Произведение",
         };
       }),
+      notifications,
       unavailable: false,
     };
   } catch (error) {
@@ -180,6 +269,7 @@ export async function getCabinetData(): Promise<CabinetDataResult> {
       works: [],
       pendingWorks: [],
       originalOptions: [],
+      notifications: [],
       unavailable: true,
     };
   }

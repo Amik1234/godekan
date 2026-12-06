@@ -318,7 +318,7 @@ export default async function HomePage() {
                 {work.body && (
                   <p
                     style={{
-                      margin: 0,
+                      margin: "0 0 0.5rem",
                       color: "var(--ink-secondary)",
                       fontSize: "0.97rem",
                     }}
@@ -326,6 +326,11 @@ export default async function HomePage() {
                     {makeExcerpt(work.body)}
                   </p>
                 )}
+                <div className="godekan-meta" style={{ display: "flex", gap: "0.9rem", flexWrap: "wrap" }}>
+                  {work.chapterCount > 1 && <span>Глав: {work.chapterCount}</span>}
+                  <span>Реакций: {work.reactionCount}</span>
+                  <span>Комментариев: {work.commentCount}</span>
+                </div>
               </article>
             ))}
           </div>

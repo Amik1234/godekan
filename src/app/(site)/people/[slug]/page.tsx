@@ -126,10 +126,13 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
                 >
                   {work.title}
                 </Link>
-                <div style={{ fontSize: "0.88rem", color: "#6b5d50", marginTop: "0.25rem" }}>
+                <div style={{ fontSize: "0.88rem", color: "#6b5d50", marginTop: "0.25rem", display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
                   <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
-                  {" · "}
+                  <span>·</span>
                   <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>
+                  {work.chapterCount > 1 && <span>· Глав: {work.chapterCount}</span>}
+                  <span>· Реакций: {work.reactionCount}</span>
+                  <span>· Комментариев: {work.commentCount}</span>
                 </div>
               </li>
             ))}

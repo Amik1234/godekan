@@ -5,7 +5,7 @@ import { getCabinetData } from "@/lib/cabinet/queries";
 export const dynamic = "force-dynamic";
 
 export default async function CabinetPage() {
-  const { user, works, pendingWorks, originalOptions, unavailable } =
+  const { user, works, pendingWorks, originalOptions, notifications, unavailable } =
     await getCabinetData();
 
   return (
@@ -41,12 +41,30 @@ export default async function CabinetPage() {
           </div>
         </div>
       ) : (
-        <AuthorCabinet
-          user={user}
-          initialWorks={works}
-          initialPendingWorks={pendingWorks}
-          originalOptions={originalOptions}
-        />
+        <div style={{ display: "grid", gap: "1.5rem" }}>
+          {notifications.length > 0 && (
+            <section className="godekan-card" aria-label="Уведомления">
+              <h2 style={{ margin: "0 0 0.65rem", fontSize: "1.15rem" }}>
+                События и уведомления ({notifications.length})
+              </h2>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.45rem" }}>
+                {notifications.map((n) => (
+                  <li key={n.id}>
+                    <Link href={n.href} className="godekan-link">
+                      {n.text}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <AuthorCabinet
+            user={user}
+            initialWorks={works}
+            initialPendingWorks={pendingWorks}
+            originalOptions={originalOptions}
+          />
+        </div>
       )}
     </main>
   );
