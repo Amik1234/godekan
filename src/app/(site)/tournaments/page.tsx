@@ -22,14 +22,25 @@ export default async function TournamentsPage() {
 
   return (
     <main>
-      <header style={{ marginBottom: "1.5rem" }}>
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-          Командные турниры
-        </h1>
-        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
-          Командные литературные состязания на основе дуэлей: круговые и на
-          выбывание.
-        </p>
+      <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/duels-crest.jpg"
+              alt="Герб командных турниров"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Командные состязания</p>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.35rem" }}>
+              Командные турниры
+            </h1>
+            <p className="godekan-subtitle">
+              Командные литературные состязания на основе дуэлей: круговые и на
+              выбывание.
+            </p>
+          </div>
+        </div>
       </header>
 
       {unavailable ? (

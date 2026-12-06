@@ -9,17 +9,27 @@ export default async function NominationsPage() {
   return (
     <main className="godekan-container" style={{ paddingBlock: "2rem" }}>
       <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
-        <p className="godekan-kicker">Премии и признание клуба</p>
-        <h1 className="godekan-h1">Ежегодные номинации</h1>
-        <p className="godekan-subtitle">
-          Итоги литературного года «Бумажного годекана»: лауреаты и номинанты
-          в прозе, поэзии и переводах.
-        </p>
-        <p style={{ marginTop: "0.75rem" }}>
-          <Link href="/honor-board" className="godekan-link">
-            Перейти на Доску почета →
-          </Link>
-        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/contests-laurel.jpg"
+              alt="Виньетка ежегодных номинаций"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Премии и признание клуба</p>
+            <h1 className="godekan-h1">Ежегодные номинации</h1>
+            <p className="godekan-subtitle">
+              Итоги литературного года «Бумажного годекана»: лауреаты и номинанты
+              в прозе, поэзии и переводах.
+            </p>
+            <p style={{ marginTop: "0.75rem", marginBottom: 0 }}>
+              <Link href="/honor-board" className="godekan-link">
+                Перейти на Доску почета
+              </Link>
+            </p>
+          </div>
+        </div>
       </header>
 
       {unavailable ? (

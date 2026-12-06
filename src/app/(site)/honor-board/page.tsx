@@ -27,11 +27,21 @@ export default async function HonorBoardPage() {
   return (
     <main className="godekan-container" style={{ paddingBlock: "2rem" }}>
       <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
-        <p className="godekan-kicker">Заслуженные авторы клуба</p>
-        <h1 className="godekan-h1">Доска почета</h1>
-        <p className="godekan-subtitle">
-          Лауреаты ежегодных премий «Бумажного годекана» и мастера дуэльного слова.
-        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/top-trophy.jpg"
+              alt="Кубачинская чаша почёта"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Заслуженные авторы клуба</p>
+            <h1 className="godekan-h1">Доска почета</h1>
+            <p className="godekan-subtitle">
+              Лауреаты ежегодных премий «Бумажного годекана» и мастера дуэльного слова.
+            </p>
+          </div>
+        </div>
       </header>
 
       {unavailable ? (

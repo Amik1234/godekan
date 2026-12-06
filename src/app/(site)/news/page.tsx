@@ -13,6 +13,8 @@ export default async function NewsPage() {
       posts={posts}
       unavailable={unavailable}
       emptyMessage="Пока нет опубликованных новостей клуба."
+      vignetteSrc="/images/journal-cover.jpg"
+      vignetteAlt="Новости журнала Бумажный годекан"
     />
   );
 }

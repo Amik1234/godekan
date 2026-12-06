@@ -38,11 +38,21 @@ export default async function PosterPage() {
   return (
     <main style={{ display: "grid", gap: "1.75rem" }}>
       <header className="godekan-hero">
-        <p className="godekan-kicker">Памятка авторам</p>
-        <h1 className="godekan-h1">Каталог и памятка авторам</h1>
-        <p className="godekan-subtitle">
-          Путеводитель по разделам «Бумажного годекана», языкам публикаций и правилам оформления текстов.
-        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/works-library.jpg"
+              alt="Памятка авторам"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Памятка авторам</p>
+            <h1 className="godekan-h1">Каталог и памятка авторам</h1>
+            <p className="godekan-subtitle">
+              Путеводитель по разделам «Бумажного годекана», языкам публикаций и правилам оформления текстов.
+            </p>
+          </div>
+        </div>
       </header>
 
       <section>

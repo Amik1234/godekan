@@ -4,11 +4,21 @@ export default function AboutPage() {
   return (
     <main className="godekan-container" style={{ paddingBlock: "2rem" }}>
       <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
-        <p className="godekan-kicker">О проекте</p>
-        <h1 className="godekan-h1">О клубе «Бумажный годекан»</h1>
-        <p className="godekan-subtitle">
-          Литературное пространство для авторов и читателей Дагестана и Кавказа.
-        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/hero-godekan.jpg"
+              alt="Горский годекан"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">О проекте</p>
+            <h1 className="godekan-h1">О клубе «Бумажный годекан»</h1>
+            <p className="godekan-subtitle">
+              Литературное пространство для авторов и читателей Дагестана и Кавказа.
+            </p>
+          </div>
+        </div>
       </header>
 
       <div className="godekan-card" style={{ display: "grid", gap: "1rem" }}>

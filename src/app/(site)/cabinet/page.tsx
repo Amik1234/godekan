@@ -11,13 +11,23 @@ export default async function CabinetPage() {
   return (
     <main className="godekan-container" style={{ paddingBlock: "2rem" }}>
       <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
-        <p className="godekan-kicker">Личное пространство</p>
-        <h1 className="godekan-h1">Кабинет участника годекана</h1>
-        {user && (
-          <p className="godekan-subtitle">
-            {user.name} · Ранг: {user.rankTitle}
-          </p>
-        )}
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/posts-hearth.jpg"
+              alt="Кабинет участника годекана"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Личное пространство</p>
+            <h1 className="godekan-h1">Кабинет участника годекана</h1>
+            {user && (
+              <p className="godekan-subtitle">
+                {user.name} · Ранг: {user.rankTitle}
+              </p>
+            )}
+          </div>
+        </div>
       </header>
 
       {unavailable ? (

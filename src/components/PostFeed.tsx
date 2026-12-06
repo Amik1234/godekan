@@ -8,6 +8,8 @@ interface PostFeedProps {
   unavailable: boolean;
   emptyMessage: string;
   showAuthor?: boolean;
+  vignetteSrc?: string;
+  vignetteAlt?: string;
 }
 
 export function PostFeed({
@@ -17,12 +19,21 @@ export function PostFeed({
   unavailable,
   emptyMessage,
   showAuthor = true,
+  vignetteSrc = "/images/posts-hearth.jpg",
+  vignetteAlt = "Иллюстрация раздела",
 }: PostFeedProps) {
   return (
     <main>
-      <header style={{ marginBottom: "1.5rem" }}>
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>{title}</h1>
-        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>{subtitle}</p>
+      <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img src={vignetteSrc} alt={vignetteAlt} />
+          </div>
+          <div>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.35rem" }}>{title}</h1>
+            <p className="godekan-subtitle">{subtitle}</p>
+          </div>
+        </div>
       </header>
 
       {unavailable ? (
