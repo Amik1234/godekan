@@ -2,25 +2,63 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Главная" },
-  { href: "/works", label: "Произведения" },
-  { href: "/search", label: "Поиск" },
-  { href: "/journal", label: "Журнал" },
-  { href: "/top", label: "ТОП" },
-  { href: "/contests", label: "Конкурсы" },
-  { href: "/duels", label: "Дуэли" },
-  { href: "/tournaments", label: "Турниры" },
-  { href: "/nominations", label: "Номинации" },
-  { href: "/honor-board", label: "Доска почета" },
-  { href: "/hall-of-fame", label: "Зал славы" },
-  { href: "/posts", label: "Блоги" },
-  { href: "/news", label: "Новости" },
-  { href: "/poster", label: "Авторам" },
-  { href: "/people", label: "Люди" },
+interface NavChild {
+  href: string;
+  label: string;
+}
+
+interface NavGroup {
+  id: string;
+  label: string;
+  items: readonly NavChild[];
+}
+
+const NAV_GROUPS: readonly NavGroup[] = [
+  {
+    id: "read",
+    label: "Читать",
+    items: [
+      { href: "/works", label: "Произведения" },
+      { href: "/journal", label: "Журнал и сборники" },
+      { href: "/top", label: "ТОП работ" },
+    ],
+  },
+  {
+    id: "compete",
+    label: "Состязания",
+    items: [
+      { href: "/contests", label: "Конкурсы" },
+      { href: "/duels", label: "Дуэли 2.0" },
+      { href: "/tournaments", label: "Турниры" },
+    ],
+  },
+  {
+    id: "honor",
+    label: "Почёт",
+    items: [
+      { href: "/honor-board", label: "Доска почета" },
+      { href: "/hall-of-fame", label: "Зал славы" },
+      { href: "/nominations", label: "Ежегодные номинации" },
+    ],
+  },
+  {
+    id: "club",
+    label: "Клуб",
+    items: [
+      { href: "/posts", label: "Блоги авторов" },
+      { href: "/news", label: "Новости" },
+      { href: "/people", label: "Люди" },
+      { href: "/poster", label: "Авторам (правила)" },
+    ],
+  },
 ] as const;
+
+function isRouteActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function Header({
   currentUser = null,
@@ -29,7 +67,32 @@ export function Header({
 }) {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setOpenGroup(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setOpenGroup(null);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpenGroup(null);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -52,34 +115,76 @@ export function Header({
           </span>
         </Link>
 
-        <nav className="godekan-nav" aria-label="Основная навигация">
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        <nav ref={navRef} className="godekan-nav" aria-label="Основная навигация">
+          <Link
+            href="/"
+            className="godekan-nav-link"
+            aria-current={isRouteActive(pathname, "/") ? "page" : undefined}
+          >
+            Главная
+          </Link>
+
+          {NAV_GROUPS.map((group) => {
+            const isGroupActive = group.items.some((item) =>
+              isRouteActive(pathname, item.href),
+            );
+            const isOpen = openGroup === group.id;
+
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={
-                  isActive ? "godekan-nav-link is-active" : "godekan-nav-link"
-                }
-                aria-current={isActive ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
+              <div key={group.id} className="godekan-nav-group">
+                <button
+                  type="button"
+                  className={
+                    isGroupActive
+                      ? "godekan-nav-trigger is-active"
+                      : "godekan-nav-trigger"
+                  }
+                  aria-expanded={isOpen}
+                  aria-haspopup="menu"
+                  onClick={() =>
+                    setOpenGroup((prev) => (prev === group.id ? null : group.id))
+                  }
+                >
+                  {group.label} {isOpen ? "▴" : "▾"}
+                </button>
+
+                {isOpen && (
+                  <div className="godekan-nav-dropdown" role="menu">
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        role="menuitem"
+                        className="godekan-nav-dropdown-link"
+                        aria-current={
+                          isRouteActive(pathname, item.href) ? "page" : undefined
+                        }
+                        onClick={() => setOpenGroup(null)}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
+
+          <Link
+            href="/search"
+            className="godekan-nav-link"
+            aria-current={isRouteActive(pathname, "/search") ? "page" : undefined}
+          >
+            Поиск
+          </Link>
 
           {currentUser ? (
             <>
               <Link
                 href="/cabinet"
-                className={
-                  pathname === "/cabinet" || pathname.startsWith("/cabinet/")
-                    ? "godekan-nav-link is-active"
-                    : "godekan-nav-link"
+                className="godekan-nav-link"
+                aria-current={
+                  isRouteActive(pathname, "/cabinet") ? "page" : undefined
                 }
               >
                 Кабинет ({currentUser.name})
@@ -97,11 +202,8 @@ export function Header({
           ) : (
             <Link
               href="/login"
-              className={
-                pathname === "/login"
-                  ? "godekan-nav-link is-active"
-                  : "godekan-nav-link"
-              }
+              className="godekan-nav-link"
+              aria-current={isRouteActive(pathname, "/login") ? "page" : undefined}
             >
               Войти
             </Link>
