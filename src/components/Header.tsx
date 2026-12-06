@@ -23,6 +23,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/works", label: "Произведения" },
       { href: "/journal", label: "Журнал и сборники" },
       { href: "/top", label: "ТОП работ" },
+      { href: "/bookmarks", label: "Избранное" },
     ],
   },
   {
@@ -63,7 +64,7 @@ function isRouteActive(pathname: string, href: string): boolean {
 export function Header({
   currentUser = null,
 }: {
-  currentUser?: { id: string; name: string } | null;
+  currentUser?: { id: string; name: string; notificationCount?: number } | null;
 }) {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
@@ -193,7 +194,31 @@ export function Header({
                   setOpenGroup((prev) => (prev === "account" ? null : "account"))
                 }
               >
-                {currentUser.name} {openGroup === "account" ? "▴" : "▾"}
+                {currentUser.name}
+                {typeof currentUser.notificationCount === "number" &&
+                  currentUser.notificationCount > 0 && (
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        minWidth: "1.2rem",
+                        height: "1.2rem",
+                        padding: "0 0.35rem",
+                        marginLeft: "0.4rem",
+                        borderRadius: "999px",
+                        backgroundColor: "var(--accent-terracotta)",
+                        color: "#fff",
+                        fontSize: "0.75rem",
+                        fontWeight: 700,
+                        lineHeight: 1,
+                      }}
+                      aria-label={`Уведомлений: ${currentUser.notificationCount}`}
+                    >
+                      {currentUser.notificationCount}
+                    </span>
+                  )}{" "}
+                {openGroup === "account" ? "▴" : "▾"}
               </button>
 
               {openGroup === "account" && (
@@ -212,6 +237,10 @@ export function Header({
                     onClick={() => setOpenGroup(null)}
                   >
                     Личный кабинет
+                    {typeof currentUser.notificationCount === "number" &&
+                    currentUser.notificationCount > 0
+                      ? ` (${currentUser.notificationCount})`
+                      : ""}
                   </Link>
                   <Link
                     href="/admin"

@@ -91,6 +91,7 @@ function mapWorkItem(doc: Record<string, unknown>): CabinetWorkItem {
 export async function getCurrentHeaderUser(): Promise<{
   id: string;
   name: string;
+  notificationCount: number;
 } | null> {
   try {
     const reqHeaders = await headers();
@@ -98,9 +99,47 @@ export async function getCurrentHeaderUser(): Promise<{
     const { user } = await payload.auth({ headers: reqHeaders });
     if (!user) return null;
     const rec = user as unknown as Record<string, unknown>;
+    const role = getUserRole(user) ?? "reader";
+    const canModerate = isModeratorOrAdmin(role);
+
+    const [duelsCountRes, reviewCountRes] = await Promise.all([
+      payload
+        .count({
+          collection: "duels",
+          where: {
+            and: [
+              { status: { in: ["writing", "voting"] } },
+              {
+                or: [
+                  { challenger: { equals: user.id } },
+                  { opponent: { equals: user.id } },
+                ],
+              },
+            ],
+          },
+          user,
+          overrideAccess: false,
+        })
+        .catch(() => ({ totalDocs: 0 })),
+      canModerate
+        ? payload
+            .count({
+              collection: "works",
+              where: { status: { equals: "review" } },
+              user,
+              overrideAccess: false,
+            })
+            .catch(() => ({ totalDocs: 0 }))
+        : Promise.resolve({ totalDocs: 0 }),
+    ]);
+
+    const notificationCount =
+      duelsCountRes.totalDocs + (reviewCountRes.totalDocs > 0 ? 1 : 0);
+
     return {
       id: String(user.id),
       name: typeof rec.name === "string" && rec.name.trim() ? rec.name : "Участник",
+      notificationCount,
     };
   } catch {
     return null;

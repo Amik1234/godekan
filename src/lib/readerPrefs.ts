@@ -78,3 +78,12 @@ export function parseWorkChapters(body: string): ReaderChapter[] {
     content: sec.lines.join("\n").trim(),
   }));
 }
+
+/**
+ * Estimates reading time in minutes (minimum 1 minute, ~180 words/minute).
+ */
+export function estimateReadingTimeMinutes(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 1;
+  return Math.max(1, Math.ceil(words.length / 180));
+}

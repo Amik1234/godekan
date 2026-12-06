@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { clampReaderFontSize, parseWorkChapters } from "@/lib/readerPrefs";
+import {
+  clampReaderFontSize,
+  estimateReadingTimeMinutes,
+  parseWorkChapters,
+} from "@/lib/readerPrefs";
 
 describe("reader preferences", () => {
   it("clamps reader font size between 16 and 24 px", () => {
@@ -54,5 +58,12 @@ describe("reader preferences", () => {
     expect(chapters).toHaveLength(2);
     expect(chapters[0]).toMatchObject({ id: "chapter-1", title: "I." });
     expect(chapters[1].content).toContain("I went home and rested.");
+  });
+
+  it("estimates reading time with minimum 1 minute", () => {
+    expect(estimateReadingTimeMinutes("")).toBe(1);
+    expect(estimateReadingTimeMinutes("Короткий стих")).toBe(1);
+    const words361 = Array.from({ length: 361 }, () => "слово").join(" ");
+    expect(estimateReadingTimeMinutes(words361)).toBe(3);
   });
 });

@@ -9,14 +9,17 @@ import {
   type WorkCommentItem,
 } from "@/components/WorkInteractions";
 import { WorkReader } from "@/components/WorkReader";
+import { BookmarkButton } from "@/components/BookmarkButton";
+import { ShareWorkButton } from "@/components/ShareWorkButton";
 import { canModerateComment, getUserRole } from "@/lib/access/roles";
 import { LANGUAGE_LABELS } from "@/lib/languages";
+import { estimateReadingTimeMinutes } from "@/lib/readerPrefs";
 import {
   MOUNTAIN_REACTIONS,
   isMountainReactionKey,
   type MountainReactionKey,
 } from "@/lib/reactions";
-import { findPublishedWorkBySlug } from "@/lib/works";
+import { findPublishedWorkBySlug, listPublishedWorks } from "@/lib/works";
 
 import type { Metadata } from "next";
 
@@ -191,6 +194,17 @@ export default async function WorkPage({ params }: WorkPageProps) {
     console.error("[works/slug] Failed to load interactions:", error);
   }
 
+  const readingMinutes = estimateReadingTimeMinutes(work.body);
+  let otherWorks: Awaited<ReturnType<typeof listPublishedWorks>>["works"] = [];
+  if (work.author?.id) {
+    const { works: authorWorks } = await listPublishedWorks({
+      authorId: work.author.id,
+    });
+    otherWorks = authorWorks
+      .filter((item) => String(item.id) !== String(work.id))
+      .slice(0, 3);
+  }
+
   return (
     <main>
       <p style={{ marginBottom: "1.25rem" }}>
@@ -215,6 +229,8 @@ export default async function WorkPage({ params }: WorkPageProps) {
             <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
             {" · "}
             <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>
+            {" · "}
+            <span>~{readingMinutes} мин чтения</span>
             {work.author && (
               <>
                 {" · "}
@@ -246,6 +262,37 @@ export default async function WorkPage({ params }: WorkPageProps) {
               )}
             </p>
           )}
+          <div
+            style={{
+              display: "flex",
+              gap: "0.5rem",
+              flexWrap: "wrap",
+              marginTop: "0.9rem",
+            }}
+          >
+            <BookmarkButton
+              slug={work.slug}
+              title={work.title}
+              authorName={work.author?.name ?? null}
+              language={work.language}
+              genre={work.genre}
+            />
+            <ShareWorkButton title={work.title} />
+            <a
+              href={`/api/works/${work.slug}/export?format=txt`}
+              className="godekan-btn"
+            >
+              Скачать TXT
+            </a>
+            <a
+              href={`/api/works/${work.slug}/export?format=html`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="godekan-btn"
+            >
+              Версия для печати / PDF
+            </a>
+          </div>
         </header>
 
         <WorkReader
@@ -267,6 +314,48 @@ export default async function WorkPage({ params }: WorkPageProps) {
         canHideComments={canHideComments}
         canDeleteComments={canDeleteComments}
       />
+
+      {otherWorks.length > 0 && (
+        <section
+          className="godekan-card"
+          style={{ marginTop: "2rem" }}
+          aria-labelledby="author-other-works"
+        >
+          <h2 id="author-other-works" style={{ marginBottom: "0.75rem" }}>
+            Другие произведения автора
+          </h2>
+          <ul
+            style={{
+              listStyle: "none",
+              padding: 0,
+              margin: 0,
+              display: "grid",
+              gap: "0.75rem",
+            }}
+          >
+            {otherWorks.map((item) => (
+              <li
+                key={item.id}
+                style={{
+                  borderBottom: "1px solid var(--border-stone)",
+                  paddingBottom: "0.65rem",
+                }}
+              >
+                <Link href={`/works/${item.slug}`} className="godekan-link">
+                  <strong>{item.title}</strong>
+                </Link>
+                <p
+                  className="godekan-muted"
+                  style={{ margin: "0.2rem 0 0", fontSize: "0.88rem" }}
+                >
+                  {LANGUAGE_LABELS[item.language] ?? item.language} ·{" "}
+                  {GENRE_LABELS[item.genre] ?? item.genre}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }
