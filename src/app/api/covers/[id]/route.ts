@@ -3,10 +3,11 @@ import path from "node:path";
 import config from "@payload-config";
 import { NextResponse } from "next/server";
 import { getPayload } from "payload";
+import sharp from "sharp";
 
 const MEDIA_DIR = path.resolve(process.cwd(), "media");
 
-async function resolveCoverFile(id: string) {
+async function resolveCoverFile(id: string, isPreview: boolean) {
   const numericId = Number(id);
   if (!Number.isInteger(numericId) || numericId <= 0) {
     return null;
@@ -32,6 +33,15 @@ async function resolveCoverFile(id: string) {
     return null;
   }
 
+  if (isPreview) {
+    const raw = await fs.readFile(filePath);
+    const buffer = await sharp(raw)
+      .resize({ width: 600, withoutEnlargement: true })
+      .jpeg({ quality: 82, mozjpeg: true })
+      .toBuffer();
+    return { buffer, size: buffer.byteLength, mimeType: "image/jpeg" };
+  }
+
   const mimeType =
     typeof doc.mimeType === "string" && doc.mimeType
       ? doc.mimeType
@@ -41,11 +51,12 @@ async function resolveCoverFile(id: string) {
 }
 
 export async function HEAD(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const file = await resolveCoverFile(id);
+  const isPreview = new URL(request.url).searchParams.get("preview") === "1";
+  const file = await resolveCoverFile(id, isPreview);
   if (!file) {
     return new NextResponse(null, { status: 404 });
   }
@@ -61,17 +72,18 @@ export async function HEAD(
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const file = await resolveCoverFile(id);
+  const isPreview = new URL(request.url).searchParams.get("preview") === "1";
+  const file = await resolveCoverFile(id, isPreview);
   if (!file) {
     return NextResponse.json({ error: "Обложка не найдена." }, { status: 404 });
   }
 
-  const buffer = await fs.readFile(file.filePath);
-  return new NextResponse(buffer, {
+  const buffer = "buffer" in file && file.buffer ? file.buffer : await fs.readFile(file.filePath);
+  return new NextResponse(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": file.mimeType,

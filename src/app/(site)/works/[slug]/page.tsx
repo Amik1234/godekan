@@ -50,6 +50,12 @@ export async function generateMetadata({
     .filter(Boolean)
     .join(" · ");
 
+  const ogCoverUrl = work.coverUrl
+    ? work.coverUrl.startsWith("/api/covers/")
+      ? `${work.coverUrl}?preview=1`
+      : work.coverUrl
+    : null;
+
   return {
     title: `${work.title} | Бумажный годекан`,
     description,
@@ -59,11 +65,14 @@ export async function generateMetadata({
       url: `/works/${work.slug}`,
       siteName: "Бумажный годекан",
       type: "article",
-      ...(work.coverUrl
+      ...(ogCoverUrl
         ? {
             images: [
               {
-                url: work.coverUrl,
+                url: ogCoverUrl,
+                type: "image/jpeg",
+                width: 600,
+                height: 894,
                 alt: work.title,
               },
             ],
@@ -71,10 +80,10 @@ export async function generateMetadata({
         : {}),
     },
     twitter: {
-      card: work.coverUrl ? "summary_large_image" : "summary",
+      card: ogCoverUrl ? "summary_large_image" : "summary",
       title: work.title,
       description,
-      ...(work.coverUrl ? { images: [work.coverUrl] } : {}),
+      ...(ogCoverUrl ? { images: [ogCoverUrl] } : {}),
     },
   };
 }
