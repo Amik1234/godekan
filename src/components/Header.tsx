@@ -179,26 +179,68 @@ export function Header({
           </Link>
 
           {currentUser ? (
-            <>
-              <Link
-                href="/cabinet"
-                className="godekan-nav-link"
-                aria-current={
-                  isRouteActive(pathname, "/cabinet") ? "page" : undefined
-                }
-              >
-                Кабинет ({currentUser.name})
-              </Link>
+            <div className="godekan-nav-group">
               <button
                 type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="godekan-nav-link"
-                style={{ cursor: "pointer", background: "transparent", border: "none" }}
+                className={
+                  isRouteActive(pathname, "/cabinet")
+                    ? "godekan-nav-trigger is-active"
+                    : "godekan-nav-trigger"
+                }
+                aria-expanded={openGroup === "account"}
+                aria-haspopup="menu"
+                onClick={() =>
+                  setOpenGroup((prev) => (prev === "account" ? null : "account"))
+                }
               >
-                {loggingOut ? "Выход..." : "Выйти"}
+                {currentUser.name} {openGroup === "account" ? "▴" : "▾"}
               </button>
-            </>
+
+              {openGroup === "account" && (
+                <div
+                  className="godekan-nav-dropdown"
+                  role="menu"
+                  style={{ left: "auto", right: 0 }}
+                >
+                  <Link
+                    href="/cabinet"
+                    role="menuitem"
+                    className="godekan-nav-dropdown-link"
+                    aria-current={
+                      isRouteActive(pathname, "/cabinet") ? "page" : undefined
+                    }
+                    onClick={() => setOpenGroup(null)}
+                  >
+                    Личный кабинет
+                  </Link>
+                  <Link
+                    href="/admin"
+                    role="menuitem"
+                    className="godekan-nav-dropdown-link"
+                    onClick={() => setOpenGroup(null)}
+                  >
+                    Админ-панель
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className="godekan-nav-dropdown-link"
+                    style={{
+                      width: "100%",
+                      textAlign: "left",
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      color: "var(--accent-terracotta)",
+                    }}
+                  >
+                    {loggingOut ? "Выход..." : "Выйти"}
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link
               href="/login"
