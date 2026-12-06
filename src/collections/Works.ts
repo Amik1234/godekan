@@ -84,10 +84,41 @@ export const Works: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [
-      ({ data }) => {
+      ({ data, operation, req, originalDoc }) => {
         if (!data) return data;
         if (!data.slug && typeof data.title === "string" && data.title.trim()) {
           data.slug = slugifyTitle(data.title);
+        }
+        if (req.user && !isModeratorOrAdmin(getUserRole(req.user))) {
+          if (operation === "create") {
+            data.author = req.user.id;
+          } else if (operation === "update" && originalDoc?.author) {
+            data.author =
+              typeof originalDoc.author === "object" &&
+              originalDoc.author !== null &&
+              "id" in originalDoc.author
+                ? originalDoc.author.id
+                : originalDoc.author;
+          }
+        }
+        return data;
+      },
+    ],
+    beforeChange: [
+      ({ data, operation, req, originalDoc }) => {
+        if (!data || !req.user) return data;
+        if (!isModeratorOrAdmin(getUserRole(req.user))) {
+          if (operation === "create") {
+            data.author = req.user.id;
+          } else if (operation === "update") {
+            data.author =
+              originalDoc &&
+              typeof originalDoc.author === "object" &&
+              originalDoc.author !== null &&
+              "id" in originalDoc.author
+                ? originalDoc.author.id
+                : (originalDoc?.author ?? req.user.id);
+          }
         }
         return data;
       },
@@ -166,6 +197,10 @@ export const Works: CollectionConfig = {
       relationTo: "users",
       required: true,
       label: "Автор",
+      access: {
+        create: ({ req }) => isModeratorOrAdmin(getUserRole(req.user)),
+        update: ({ req }) => isModeratorOrAdmin(getUserRole(req.user)),
+      },
     },
     {
       name: "originalWork",
