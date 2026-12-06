@@ -20,6 +20,27 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: "name",
   },
+  hooks: {
+    beforeValidate: [
+      ({ data, operation, originalDoc, req }) => {
+        if (!data) return data;
+        if (isAdminRole(req.user)) {
+          return data;
+        }
+        if (operation === "create") {
+          data.role = data.role === "author" ? "author" : "reader";
+        } else if (operation === "update") {
+          const prevRole =
+            originalDoc && typeof originalDoc.role === "string"
+              ? originalDoc.role
+              : "reader";
+          data.role =
+            prevRole === "reader" && data.role === "author" ? "author" : prevRole;
+        }
+        return data;
+      },
+    ],
+  },
   access: {
     read: () => true,
     create: () => true,
@@ -75,8 +96,10 @@ export const Users: CollectionConfig = {
       defaultValue: "reader",
       label: "Роль",
       access: {
-        create: ({ req }) => isAdminRole(req.user),
-        update: ({ req }) => isAdminRole(req.user),
+        create: () => true,
+        update: ({ req, id }) =>
+          isAdminRole(req.user) ||
+          Boolean(req.user && id !== undefined && String(req.user.id) === String(id)),
       },
       options: (Object.keys(ROLE_LABELS) as UserRole[]).map((value) => ({
         label: ROLE_LABELS[value],
@@ -90,8 +113,10 @@ export const Users: CollectionConfig = {
       defaultValue: GODEKAN_RANKS[0],
       label: "Звание на годекане",
       access: {
-        create: ({ req }) => isAdminRole(req.user),
-        update: ({ req }) => isAdminRole(req.user),
+        create: () => true,
+        update: ({ req, id }) =>
+          isAdminRole(req.user) ||
+          Boolean(req.user && id !== undefined && String(req.user.id) === String(id)),
       },
       options: GODEKAN_RANKS.map((rank) => ({
         label: rank,

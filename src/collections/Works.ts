@@ -95,6 +95,9 @@ export const Works: CollectionConfig = {
           data.slug = slugifyTitle(data.title);
         }
         if (req.user && !isModeratorOrAdmin(getUserRole(req.user))) {
+          if (data.status === "published") {
+            data.status = "pending";
+          }
           if (operation === "create") {
             data.author = req.user.id;
           } else if (operation === "update" && originalDoc?.author) {

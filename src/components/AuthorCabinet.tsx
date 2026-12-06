@@ -49,7 +49,7 @@ export function AuthorCabinet({
     setBody(w.body);
     setGenre(w.genre);
     setLanguage(w.language);
-    setStatus(w.status === "published" ? "published" : "draft");
+    setStatus(w.status);
     setWorkError(null);
     setWorkMessage(null);
     setTab("new");
@@ -152,6 +152,28 @@ export function AuthorCabinet({
     }
   }
 
+  async function handleBecomeAuthor() {
+    setProfilePending(true);
+    setWorkError(null);
+    try {
+      const res = await fetch("/api/cabinet/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ becomeAuthor: true }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setWorkError(data.error ?? "Не удалось сменить статус на автора.");
+        return;
+      }
+      window.location.reload();
+    } catch {
+      setWorkError("Ошибка соединения с сервером.");
+    } finally {
+      setProfilePending(false);
+    }
+  }
+
   return (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -198,10 +220,31 @@ export function AuthorCabinet({
         <section className="godekan-card">
           <h2 style={{ marginBottom: "0.75rem" }}>Мои произведения и черновики</h2>
           {!user.canPublish && (
-            <p className="godekan-muted" style={{ marginBottom: "1rem" }}>
-              У вас роль читателя: вы можете голосовать, комментировать и участвовать в дуэлях.
-              Для публикации произведений попросите редакцию выдать статус автора.
-            </p>
+            <div
+              style={{
+                marginBottom: "1rem",
+                padding: "0.9rem 1rem",
+                borderRadius: "8px",
+                backgroundColor: "var(--bg-stone)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "1rem",
+                flexWrap: "wrap",
+              }}
+            >
+              <p className="godekan-muted" style={{ margin: 0 }}>
+                Сейчас у вас роль читателя. Переключите статус на автора, чтобы писать и отправлять произведения на проверку.
+              </p>
+              <button
+                type="button"
+                onClick={handleBecomeAuthor}
+                disabled={profilePending}
+                className="godekan-btn godekan-btn-primary"
+              >
+                {profilePending ? "Обновление..." : "Стать автором"}
+              </button>
+            </div>
           )}
           {works.length === 0 ? (
             <p className="godekan-muted">У вас пока нет произведений.</p>
@@ -313,8 +356,11 @@ export function AuthorCabinet({
                   onChange={(e) => setStatus(e.target.value as WorkStatus)}
                   style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
                 >
-                  <option value="draft">Черновик</option>
-                  <option value="published">Опубликовать сразу</option>
+                  <option value="draft">Черновик (виден только вам)</option>
+                  <option value="pending">Отправить на проверку админу</option>
+                  {(user.role === "moderator" || user.role === "admin") && (
+                    <option value="published">Опубликовать сразу</option>
+                  )}
                 </select>
               </label>
             </div>

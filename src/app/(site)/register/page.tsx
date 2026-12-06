@@ -11,6 +11,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [aulOrigin, setAulOrigin] = useState("");
+  const [role, setRole] = useState<"reader" | "author">("author");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,6 +41,7 @@ export default function RegisterPage() {
           email: trimmedEmail,
           password,
           slug,
+          role,
           ...(aulOrigin.trim() ? { aulOrigin: aulOrigin.trim() } : {}),
         }),
       });
@@ -195,6 +197,31 @@ export default function RegisterPage() {
                 fontSize: "0.95rem",
               }}
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="register-role"
+              style={{ display: "block", marginBottom: "0.35rem", fontSize: "0.92rem" }}
+            >
+              Статус на годекане
+            </label>
+            <select
+              id="register-role"
+              value={role}
+              onChange={(e) => setRole(e.target.value === "reader" ? "reader" : "author")}
+              style={{
+                width: "100%",
+                padding: "0.6rem 0.75rem",
+                borderRadius: "6px",
+                border: "1px solid var(--border-stone)",
+                backgroundColor: "var(--bg-paper)",
+                fontSize: "0.95rem",
+              }}
+            >
+              <option value="author">Автор (публикация текстов, участие в конкурсах и дуэлях)</option>
+              <option value="reader">Читатель (чтение, комментарии, реакции и голосование)</option>
+            </select>
           </div>
 
           {error && (

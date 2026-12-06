@@ -28,6 +28,17 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Некорректный формат запроса." }, { status: 400 });
     }
 
+    if (raw.becomeAuthor === true) {
+      const updated = await payload.update({
+        collection: "users",
+        id: user.id,
+        user,
+        overrideAccess: false,
+        data: { role: "author" },
+      });
+      return NextResponse.json({ user: updated }, { status: 200 });
+    }
+
     const check = validateCabinetProfileInput(raw);
     if (!check.valid) {
       return NextResponse.json({ error: check.error }, { status: 400 });

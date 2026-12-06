@@ -26,7 +26,12 @@ export function validateCabinetWorkInput(raw: Record<string, unknown>):
   const body = typeof raw.body === "string" ? raw.body.trim() : "";
   const genre = typeof raw.genre === "string" ? raw.genre : "";
   const language = typeof raw.language === "string" ? raw.language : "";
-  const status = raw.status === "published" ? "published" : "draft";
+  const status: WorkStatus =
+    raw.status === "published"
+      ? "published"
+      : raw.status === "pending"
+        ? "pending"
+        : "draft";
 
   if (!title) {
     return { valid: false, error: "Укажите название произведения." };
