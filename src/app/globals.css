@@ -1,7 +1,7 @@
 :root {
   /* Limestone, Kubachi Indigo & Engraved Ochre */
   --bg-paper: #f4f3ee;
-  --bg-card: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.96);
   --bg-stone: #e9e7df;
   --bg-stone-hover: #dfdcd1;
   --ink-primary: #14171a;
@@ -366,7 +366,7 @@ html[data-theme="dark"] .godekan-footer {
 
 /* Editorial Surfaces, Typography & Controls */
 .godekan-card {
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-stone);
   border-radius: 3px;
   padding: 1.25rem;
@@ -374,7 +374,7 @@ html[data-theme="dark"] .godekan-footer {
 }
 
 .godekan-hero {
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-stone);
   border-left: 3px solid var(--accent-indigo);
   border-radius: 3px;
