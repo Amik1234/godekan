@@ -47,7 +47,8 @@ export async function listPeople(): Promise<{
       ),
       unavailable: false,
     };
-  } catch {
+  } catch (error) {
+    console.error("[people] Failed to list people from Payload:", error);
     return { people: [], unavailable: true };
   }
 }
@@ -82,7 +83,8 @@ export async function findPersonBySlug(slug: string): Promise<{
       person: toPersonProfile(doc as unknown as Record<string, unknown>),
       unavailable: false,
     };
-  } catch {
+  } catch (error) {
+    console.error(`[people] Failed to find person by slug "${slug}":`, error);
     return { person: null, unavailable: true };
   }
 }

@@ -32,6 +32,19 @@ export const Users: CollectionConfig = {
   },
   fields: [
     {
+      name: "email",
+      type: "email",
+      required: true,
+      unique: true,
+      label: "Электронная почта",
+      access: {
+        read: ({ req, doc }) =>
+          Boolean(
+            req.user && (isAdminRole(req.user) || req.user.id === doc?.id),
+          ),
+      },
+    },
+    {
       name: "name",
       type: "text",
       required: true,
@@ -62,6 +75,7 @@ export const Users: CollectionConfig = {
       defaultValue: "reader",
       label: "Роль",
       access: {
+        create: ({ req }) => isAdminRole(req.user),
         update: ({ req }) => isAdminRole(req.user),
       },
       options: (Object.keys(ROLE_LABELS) as UserRole[]).map((value) => ({
@@ -76,6 +90,7 @@ export const Users: CollectionConfig = {
       defaultValue: GODEKAN_RANKS[0],
       label: "Звание на годекане",
       access: {
+        create: ({ req }) => isAdminRole(req.user),
         update: ({ req }) => isAdminRole(req.user),
       },
       options: GODEKAN_RANKS.map((rank) => ({
