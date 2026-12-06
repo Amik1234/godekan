@@ -115,9 +115,9 @@ export default async function DuelsPage({ searchParams }: DuelsPageProps) {
           style={{
             padding: "0.35rem 0.75rem",
             borderRadius: "6px",
-            border: "1px solid #dfd6c9",
-            backgroundColor: !activeStatus ? "#2c221a" : "#fffdf9",
-            color: !activeStatus ? "#fffdf9" : "#2c221a",
+            border: "1px solid var(--border-stone)",
+            backgroundColor: !activeStatus ? "var(--ink-primary)" : "var(--bg-card)",
+            color: !activeStatus ? "var(--bg-card)" : "var(--ink-primary)",
             textDecoration: "none",
             fontSize: "0.9rem",
           }}
@@ -133,9 +133,9 @@ export default async function DuelsPage({ searchParams }: DuelsPageProps) {
               style={{
                 padding: "0.35rem 0.75rem",
                 borderRadius: "6px",
-                border: "1px solid #dfd6c9",
-                backgroundColor: isActive ? "#2c221a" : "#fffdf9",
-                color: isActive ? "#fffdf9" : "#2c221a",
+                border: "1px solid var(--border-stone)",
+                backgroundColor: isActive ? "var(--ink-primary)" : "var(--bg-card)",
+                color: isActive ? "var(--bg-card)" : "var(--ink-primary)",
                 textDecoration: "none",
                 fontSize: "0.9rem",
               }}
@@ -154,7 +154,7 @@ export default async function DuelsPage({ searchParams }: DuelsPageProps) {
         </section>
       ) : duelsResult.duels.length === 0 ? (
         <section className="godekan-card" style={{ marginBottom: "1.5rem" }}>
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Дуэлей по выбранному фильтру пока нет.
           </p>
         </section>
@@ -200,13 +200,13 @@ export default async function DuelsPage({ searchParams }: DuelsPageProps) {
                     </Link>
                   </h2>
 
-                  <p style={{ margin: "0 0 0.5rem", color: "#3d332a" }}>
+                  <p style={{ margin: "0 0 0.5rem", color: "var(--ink-secondary)" }}>
                     {duel.challenger?.name ?? "Инициатор"} против{" "}
                     {duel.opponent?.name ?? "ожидаемого соперника"}
                   </p>
 
                   {duel.topic ? (
-                    <p style={{ margin: "0 0 0.75rem", color: "#5c5146" }}>
+                    <p style={{ margin: "0 0 0.75rem", color: "var(--ink-secondary)" }}>
                       Тема: {duel.topic}
                     </p>
                   ) : null}
@@ -258,11 +258,11 @@ export default async function DuelsPage({ searchParams }: DuelsPageProps) {
         </h2>
 
         {leaderboardResult.unavailable ? (
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Таблица временно недоступна.
           </p>
         ) : leaderboardResult.entries.length === 0 ? (
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Завершённых дуэлей пока нет.
           </p>
         ) : (
@@ -275,7 +275,7 @@ export default async function DuelsPage({ searchParams }: DuelsPageProps) {
               }}
             >
               <thead>
-                <tr style={{ borderBottom: "1px solid #dfd6c9" }}>
+                <tr style={{ borderBottom: "1px solid var(--border-stone)" }}>
                   <th style={{ padding: "0.5rem" }}>Место</th>
                   <th style={{ padding: "0.5rem" }}>Автор</th>
                   <th style={{ padding: "0.5rem" }}>Ранг</th>

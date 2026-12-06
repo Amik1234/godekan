@@ -10,6 +10,7 @@ import {
 } from "@/components/WorkInteractions";
 import { WorkReader } from "@/components/WorkReader";
 import { BookmarkButton } from "@/components/BookmarkButton";
+import { OrnamentDivider } from "@/components/OrnamentDivider";
 import { ShareWorkButton } from "@/components/ShareWorkButton";
 import { canModerateComment, getUserRole } from "@/lib/access/roles";
 import { LANGUAGE_LABELS } from "@/lib/languages";
@@ -77,18 +78,11 @@ export default async function WorkPage({ params }: WorkPageProps) {
     return (
       <main>
         <p style={{ marginBottom: "1rem" }}>
-          <Link href="/works" style={{ color: "#5c5146" }}>
+          <Link href="/works" className="godekan-meta">
             ← Ко всем публикациям
           </Link>
         </p>
-        <section
-          style={{
-            padding: "1.25rem",
-            border: "1px solid #dfd6c9",
-            borderRadius: "8px",
-            backgroundColor: "#fffdf9",
-          }}
-        >
+        <section className="godekan-card">
           <p style={{ margin: 0 }}>
             Произведение временно недоступно: не удалось подключиться к базе данных.
           </p>
@@ -208,24 +202,23 @@ export default async function WorkPage({ params }: WorkPageProps) {
   return (
     <main>
       <p style={{ marginBottom: "1.25rem" }}>
-        <Link href="/works" style={{ color: "#5c5146" }}>
+        <Link href="/works" className="godekan-meta">
           ← Ко всем публикациям
         </Link>
       </p>
 
       <article
+        className="godekan-card"
         style={{
           padding: "1.75rem",
-          border: "1px solid #dfd6c9",
-          borderRadius: "8px",
-          backgroundColor: "#fffdf9",
+          borderTop: "3px solid var(--accent-indigo)",
         }}
       >
         <header style={{ marginBottom: "1.5rem" }}>
-          <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
+          <h1 className="godekan-h1" style={{ margin: "0 0 0.5rem" }}>
             {work.title}
           </h1>
-          <div style={{ fontSize: "0.95rem", color: "#6b5d50" }}>
+          <div className="godekan-meta" style={{ fontSize: "0.95rem" }}>
             <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
             {" · "}
             <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>
@@ -235,10 +228,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
               <>
                 {" · "}
                 {work.author.slug ? (
-                  <Link
-                    href={`/people/${work.author.slug}`}
-                    style={{ color: "#5c5146" }}
-                  >
+                  <Link href={`/people/${work.author.slug}`}>
                     {work.author.name}
                   </Link>
                 ) : (
@@ -248,13 +238,10 @@ export default async function WorkPage({ params }: WorkPageProps) {
             )}
           </div>
           {work.originalWork && (
-            <p style={{ margin: "0.5rem 0 0", fontSize: "0.9rem", color: "#5c5146" }}>
+            <p className="godekan-meta" style={{ margin: "0.5rem 0 0", fontSize: "0.9rem" }}>
               Перевод произведения:{" "}
               {work.originalWork.slug ? (
-                <Link
-                  href={`/works/${work.originalWork.slug}`}
-                  style={{ color: "#2c221a" }}
-                >
+                <Link href={`/works/${work.originalWork.slug}`}>
                   {work.originalWork.title}
                 </Link>
               ) : (
@@ -316,11 +303,15 @@ export default async function WorkPage({ params }: WorkPageProps) {
       />
 
       {otherWorks.length > 0 && (
-        <section
-          className="godekan-card"
-          style={{ marginTop: "2rem" }}
-          aria-labelledby="author-other-works"
-        >
+        <>
+          <div style={{ marginTop: "2rem" }}>
+            <OrnamentDivider />
+          </div>
+          <section
+            className="godekan-card"
+            style={{ marginTop: "1rem" }}
+            aria-labelledby="author-other-works"
+          >
           <h2 id="author-other-works" style={{ marginBottom: "0.75rem" }}>
             Другие произведения автора
           </h2>
@@ -355,6 +346,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
             ))}
           </ul>
         </section>
+        </>
       )}
     </main>
   );

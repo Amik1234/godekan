@@ -33,172 +33,99 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
   });
 
   return (
-    <main>
-      <header style={{ marginBottom: "1.5rem" }}>
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-          Публикации годекана
-        </h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>
+    <main style={{ display: "grid", gap: "1.5rem" }}>
+      <header className="godekan-hero">
+        <p className="godekan-kicker">Библиотека альманаха</p>
+        <h1 className="godekan-h1">Публикации годекана</h1>
+        <p className="godekan-subtitle">
           Проза, поэзия, рецензии, малая форма и подборки на языках Дагестана и русском языке.
         </p>
       </header>
 
-      <nav
-        aria-label="Фильтры по языкам"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "0.5rem",
-          marginBottom: "0.75rem",
-        }}
-      >
-        <Link
-          href={buildFilterHref(undefined, activeGenre)}
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <nav
+          aria-label="Фильтры по языкам"
           style={{
-            padding: "0.35rem 0.7rem",
-            borderRadius: "6px",
-            border: "1px solid #dfd6c9",
-            backgroundColor: !activeLanguage ? "#2c221a" : "#fffdf9",
-            color: !activeLanguage ? "#fffdf9" : "#2c221a",
-            textDecoration: "none",
-            fontSize: "0.9rem",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.45rem",
           }}
         >
-          Все языки
-        </Link>
-        {LANGUAGES.map((lang) => {
-          const isActive = activeLanguage === lang.slug;
-          return (
-            <Link
-              key={lang.slug}
-              href={buildFilterHref(lang.slug, activeGenre)}
-              style={{
-                padding: "0.35rem 0.7rem",
-                borderRadius: "6px",
-                border: "1px solid #dfd6c9",
-                backgroundColor: isActive ? "#2c221a" : "#fffdf9",
-                color: isActive ? "#fffdf9" : "#2c221a",
-                textDecoration: "none",
-                fontSize: "0.9rem",
-              }}
-            >
-              {lang.label}
-            </Link>
-          );
-        })}
-      </nav>
+          <Link
+            href={buildFilterHref(undefined, activeGenre)}
+            className={!activeLanguage ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+          >
+            Все языки
+          </Link>
+          {LANGUAGES.map((lang) => {
+            const isActive = activeLanguage === lang.slug;
+            return (
+              <Link
+                key={lang.slug}
+                href={buildFilterHref(lang.slug, activeGenre)}
+                className={isActive ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+              >
+                {lang.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-      <nav
-        aria-label="Фильтры по жанрам"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "0.5rem",
-          marginBottom: "2rem",
-        }}
-      >
-        <Link
-          href={buildFilterHref(activeLanguage, undefined)}
+        <nav
+          aria-label="Фильтры по жанрам"
           style={{
-            padding: "0.3rem 0.65rem",
-            borderRadius: "6px",
-            border: "1px solid #dfd6c9",
-            backgroundColor: !activeGenre ? "#5c5146" : "#fffdf9",
-            color: !activeGenre ? "#fffdf9" : "#5c5146",
-            textDecoration: "none",
-            fontSize: "0.85rem",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.45rem",
           }}
         >
-          Все жанры
-        </Link>
-        {WORK_GENRES.map((item) => {
-          const isActive = activeGenre === item.slug;
-          return (
-            <Link
-              key={item.slug}
-              href={buildFilterHref(activeLanguage, item.slug)}
-              style={{
-                padding: "0.3rem 0.65rem",
-                borderRadius: "6px",
-                border: "1px solid #dfd6c9",
-                backgroundColor: isActive ? "#5c5146" : "#fffdf9",
-                color: isActive ? "#fffdf9" : "#5c5146",
-                textDecoration: "none",
-                fontSize: "0.85rem",
-              }}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
+          <Link
+            href={buildFilterHref(activeLanguage, undefined)}
+            className={!activeGenre ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+            style={{ fontSize: "0.84rem", minHeight: "34px", padding: "0.3rem 0.7rem" }}
+          >
+            Все жанры
+          </Link>
+          {WORK_GENRES.map((item) => {
+            const isActive = activeGenre === item.slug;
+            return (
+              <Link
+                key={item.slug}
+                href={buildFilterHref(activeLanguage, item.slug)}
+                className={isActive ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+                style={{ fontSize: "0.84rem", minHeight: "34px", padding: "0.3rem 0.7rem" }}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
 
       {unavailable ? (
-        <section
-          style={{
-            padding: "1.25rem",
-            border: "1px solid #dfd6c9",
-            borderRadius: "8px",
-            backgroundColor: "#fffdf9",
-          }}
-        >
+        <section className="godekan-card">
           <p style={{ margin: 0 }}>
             Лента публикаций временно недоступна: не удалось подключиться к базе данных.
           </p>
         </section>
       ) : works.length === 0 ? (
-        <section
-          style={{
-            padding: "1.25rem",
-            border: "1px solid #dfd6c9",
-            borderRadius: "8px",
-            backgroundColor: "#fffdf9",
-          }}
-        >
-          <p style={{ margin: 0 }}>
+        <section className="godekan-card">
+          <p className="godekan-muted" style={{ margin: 0 }}>
             По выбранным фильтрам пока нет опубликованных произведений.
           </p>
         </section>
       ) : (
         <ul
+          className="godekan-grid"
           style={{
             listStyle: "none",
             padding: 0,
             margin: 0,
-            display: "grid",
-            gap: "1rem",
           }}
         >
           {works.map((work) => (
-            <li
-              key={work.id}
-              style={{
-                padding: "1.25rem",
-                border: "1px solid #dfd6c9",
-                borderRadius: "8px",
-                backgroundColor: "#fffdf9",
-              }}
-            >
-              <div style={{ marginBottom: "0.4rem" }}>
-                <Link
-                  href={`/works/${work.slug}`}
-                  style={{
-                    color: "#2c221a",
-                    fontSize: "1.25rem",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                  }}
-                >
-                  {work.title}
-                </Link>
-              </div>
-              <div
-                style={{
-                  fontSize: "0.9rem",
-                  color: "#6b5d50",
-                  marginBottom: "0.6rem",
-                }}
-              >
+            <li key={work.id} className="godekan-card" style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+              <div className="godekan-meta">
                 <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
                 {" · "}
                 <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>
@@ -206,10 +133,7 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
                   <>
                     {" · "}
                     {work.author.slug ? (
-                      <Link
-                        href={`/people/${work.author.slug}`}
-                        style={{ color: "#5c5146" }}
-                      >
+                      <Link href={`/people/${work.author.slug}`}>
                         {work.author.name}
                       </Link>
                     ) : (
@@ -218,20 +142,31 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
                   </>
                 )}
               </div>
+              <h2 style={{ margin: 0, fontSize: "1.22rem" }}>
+                <Link
+                  href={`/works/${work.slug}`}
+                  style={{ color: "var(--ink-primary)", textDecoration: "none" }}
+                >
+                  {work.title}
+                </Link>
+              </h2>
               {work.body && (
                 <p
                   style={{
-                    margin: "0 0 0.65rem",
+                    margin: "0 0 0.25rem",
                     fontSize: "0.95rem",
-                    color: "#3d342c",
+                    color: "var(--ink-secondary)",
                   }}
                 >
-                  {work.body.length > 220
-                    ? `${work.body.slice(0, 220).trimEnd()}…`
+                  {work.body.length > 190
+                    ? `${work.body.slice(0, 190).trimEnd()}…`
                     : work.body}
                 </p>
               )}
-              <div style={{ fontSize: "0.85rem", color: "#7a6d61", display: "flex", gap: "0.9rem", flexWrap: "wrap" }}>
+              <div
+                className="godekan-meta"
+                style={{ marginTop: "auto", paddingTop: "0.35rem", display: "flex", gap: "0.9rem", flexWrap: "wrap" }}
+              >
                 {work.chapterCount > 1 && <span>Глав: {work.chapterCount}</span>}
                 <span>Реакций: {work.reactionCount}</span>
                 <span>Комментариев: {work.commentCount}</span>

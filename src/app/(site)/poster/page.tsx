@@ -36,17 +36,16 @@ export default async function PosterPage() {
   const { posts, unavailable } = await listPublishedPosts("guide");
 
   return (
-    <main>
-      <header style={{ marginBottom: "1.75rem" }}>
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-          Каталог и памятка авторам
-        </h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>
+    <main style={{ display: "grid", gap: "1.75rem" }}>
+      <header className="godekan-hero">
+        <p className="godekan-kicker">Памятка авторам</p>
+        <h1 className="godekan-h1">Каталог и памятка авторам</h1>
+        <p className="godekan-subtitle">
           Путеводитель по разделам «Бумажного годекана», языкам публикаций и правилам оформления текстов.
         </p>
       </header>
 
-      <section style={{ marginBottom: "2rem" }}>
+      <section>
         <h2 style={{ fontSize: "1.35rem", margin: "0 0 0.75rem" }}>
           Разделы клуба
         </h2>
@@ -61,20 +60,17 @@ export default async function PosterPage() {
             <Link
               key={section.href}
               href={section.href}
+              className="godekan-card"
               style={{
                 display: "block",
-                padding: "1rem",
-                border: "1px solid #dfd6c9",
-                borderRadius: "8px",
-                backgroundColor: "#fffdf9",
                 color: "inherit",
                 textDecoration: "none",
               }}
             >
-              <strong style={{ display: "block", marginBottom: "0.25rem" }}>
+              <strong style={{ display: "block", marginBottom: "0.25rem", color: "var(--accent-indigo)" }}>
                 {section.title}
               </strong>
-              <span style={{ fontSize: "0.9rem", color: "#5c5146" }}>
+              <span className="godekan-meta" style={{ fontSize: "0.9rem" }}>
                 {section.description}
               </span>
             </Link>
@@ -82,7 +78,7 @@ export default async function PosterPage() {
         </div>
       </section>
 
-      <section style={{ marginBottom: "2rem" }}>
+      <section>
         <h2 style={{ fontSize: "1.35rem", margin: "0 0 0.75rem" }}>
           Языки публикаций
         </h2>
@@ -91,15 +87,7 @@ export default async function PosterPage() {
             <Link
               key={lang.slug}
               href={`/works?language=${lang.slug}`}
-              style={{
-                padding: "0.35rem 0.7rem",
-                borderRadius: "6px",
-                border: "1px solid #dfd6c9",
-                backgroundColor: "#fffdf9",
-                color: "#2c221a",
-                textDecoration: "none",
-                fontSize: "0.9rem",
-              }}
+              className="godekan-pill"
             >
               {lang.label}
             </Link>
@@ -107,21 +95,18 @@ export default async function PosterPage() {
         </div>
       </section>
 
-      <section style={{ marginBottom: "2rem" }}>
+      <section>
         <h2 style={{ fontSize: "1.35rem", margin: "0 0 0.75rem" }}>
           Правила публикации и оформления глав
         </h2>
         <article
+          className="godekan-card"
           style={{
-            padding: "1.25rem",
-            border: "1px solid #dfd6c9",
-            borderRadius: "8px",
-            backgroundColor: "#fffdf9",
             display: "grid",
             gap: "1rem",
           }}
         >
-          <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#3d332a", display: "grid", gap: "0.4rem" }}>
+          <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "var(--ink-secondary)", display: "grid", gap: "0.4rem" }}>
             <li>
               <strong>Язык и алфавит:</strong> выбирайте один из 9 языковых разделов. Сайт корректно отображает и ищет дагестанские символы (палочку <code>Ӏ</code>, диграфы <code>гъ</code>, <code>къ</code>, <code>кь</code>, <code>хъ</code>).
             </li>
@@ -136,18 +121,18 @@ export default async function PosterPage() {
           <div
             style={{
               padding: "1rem",
-              borderRadius: "6px",
+              borderRadius: "4px",
               backgroundColor: "var(--bg-stone)",
-              border: "1px solid #dfd6c9",
+              border: "1px solid var(--border-stone)",
             }}
           >
             <h3 style={{ margin: "0 0 0.5rem", fontSize: "1.05rem" }}>
               Как отметить главы, чтобы читалка построила оглавление
             </h3>
-            <p style={{ margin: "0 0 0.5rem", color: "#3d332a", fontSize: "0.95rem" }}>
+            <p style={{ margin: "0 0 0.5rem", color: "var(--ink-secondary)", fontSize: "0.95rem" }}>
               Если текст состоит из нескольких глав, начинайте заголовок каждой главы <strong>с новой отдельной строки</strong> одним из трёх способов:
             </p>
-            <ul style={{ margin: "0 0 0.75rem", paddingLeft: "1.25rem", color: "#3d332a", fontSize: "0.93rem" }}>
+            <ul style={{ margin: "0 0 0.75rem", paddingLeft: "1.25rem", color: "var(--ink-secondary)", fontSize: "0.93rem" }}>
               <li>Ключевым словом: <code>Глава 1. Утро в горах</code>, <code>Часть 1</code>, <code>Пролог</code>, <code>Эпилог</code>, <code>Раздел</code>, <code>Песнь</code>.</li>
               <li>Заголовком со знаком <code>#</code>: <code># Название главы</code> или <code>## Название главы</code>.</li>
               <li>Римской цифрой на отдельной строке: <code>I</code>, <code>I.</code>, <code>II</code>, <code>III</code>.</li>
@@ -156,9 +141,9 @@ export default async function PosterPage() {
               style={{
                 margin: 0,
                 padding: "0.75rem",
-                borderRadius: "6px",
-                backgroundColor: "#fffdf9",
-                border: "1px solid #dfd6c9",
+                borderRadius: "4px",
+                backgroundColor: "var(--bg-card)",
+                border: "1px solid var(--border-stone)",
                 fontSize: "0.88rem",
                 overflowX: "auto",
               }}
@@ -177,28 +162,14 @@ export default async function PosterPage() {
         </h2>
 
         {unavailable ? (
-          <div
-            style={{
-              padding: "1.25rem",
-              border: "1px solid #dfd6c9",
-              borderRadius: "8px",
-              backgroundColor: "#fffdf9",
-            }}
-          >
+          <div className="godekan-card">
             <p style={{ margin: 0 }}>
-              База данных временно недоступна. Редакционные памятки появятся после восстановления соединения.
+              База данных временно недоступна. Редакционные памятки пояятся после восстановления соединения.
             </p>
           </div>
         ) : posts.length === 0 ? (
-          <article
-            style={{
-              padding: "1.25rem",
-              border: "1px solid #dfd6c9",
-              borderRadius: "8px",
-              backgroundColor: "#fffdf9",
-            }}
-          >
-            <p style={{ margin: 0, color: "#5c5146" }}>
+          <article className="godekan-card">
+            <p className="godekan-muted" style={{ margin: 0 }}>
               Дополнительных памяток редакции пока нет.
             </p>
           </article>
@@ -215,23 +186,9 @@ export default async function PosterPage() {
             {posts.map((guide) => {
               const dateLabel = formatPostDate(guide.publishedAt);
               return (
-                <li
-                  key={String(guide.id)}
-                  style={{
-                    border: "1px solid #dfd6c9",
-                    borderRadius: "8px",
-                    padding: "1.25rem",
-                    backgroundColor: "#fffdf9",
-                  }}
-                >
+                <li key={String(guide.id)} className="godekan-card">
                   {dateLabel ? (
-                    <div
-                      style={{
-                        fontSize: "0.85rem",
-                        color: "#7a6d61",
-                        marginBottom: "0.35rem",
-                      }}
-                    >
+                    <div className="godekan-meta" style={{ marginBottom: "0.35rem" }}>
                       Обновлено: {dateLabel}
                     </div>
                   ) : null}
@@ -241,7 +198,7 @@ export default async function PosterPage() {
                   <p
                     style={{
                       margin: 0,
-                      color: "#3d332a",
+                      color: "var(--ink-secondary)",
                       whiteSpace: "pre-line",
                     }}
                   >

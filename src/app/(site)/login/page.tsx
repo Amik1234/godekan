@@ -120,7 +120,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p style={{ margin: 0, color: "#8b261d", fontSize: "0.9rem" }}>
+            <p style={{ margin: 0, color: "var(--accent-terracotta)", fontSize: "0.9rem" }}>
               {error}
             </p>
           )}
@@ -128,22 +128,17 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={pending}
+            className="godekan-btn godekan-btn-primary"
             style={{
-              padding: "0.6rem 1.1rem",
-              borderRadius: "6px",
-              border: "1px solid var(--ink-primary)",
-              backgroundColor: "var(--ink-primary)",
-              color: "var(--bg-card)",
               cursor: pending ? "wait" : "pointer",
-              fontSize: "0.95rem",
-              fontWeight: 500,
+              padding: "0.6rem 1.1rem",
             }}
           >
             {pending ? "Вход..." : "Войти"}
           </button>
         </form>
 
-        <p style={{ margin: "1.25rem 0 0", fontSize: "0.92rem", color: "#5c5146" }}>
+        <p className="godekan-muted" style={{ margin: "1.25rem 0 0", fontSize: "0.92rem" }}>
           Нет аккаунта?{" "}
           <Link href="/register">Зарегистрироваться</Link>
         </p>

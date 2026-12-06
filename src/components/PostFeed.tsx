@@ -22,16 +22,16 @@ export function PostFeed({
     <main>
       <header style={{ marginBottom: "1.5rem" }}>
         <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>{title}</h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>{subtitle}</p>
+        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>{subtitle}</p>
       </header>
 
       {unavailable ? (
         <section
           style={{
             padding: "1.5rem",
-            border: "1px solid #dfd6c9",
+            border: "1px solid var(--border-stone)",
             borderRadius: "8px",
-            backgroundColor: "#fffdf9",
+            backgroundColor: "var(--bg-card)",
           }}
         >
           <p style={{ margin: 0 }}>
@@ -42,9 +42,9 @@ export function PostFeed({
         <section
           style={{
             padding: "1.5rem",
-            border: "1px solid #dfd6c9",
+            border: "1px solid var(--border-stone)",
             borderRadius: "8px",
-            backgroundColor: "#fffdf9",
+            backgroundColor: "var(--bg-card)",
           }}
         >
           <p style={{ margin: 0 }}>{emptyMessage}</p>
@@ -66,17 +66,17 @@ export function PostFeed({
                 key={String(post.id)}
                 id={post.slug}
                 style={{
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                   borderRadius: "8px",
                   padding: "1.25rem",
-                  backgroundColor: "#fffdf9",
+                  backgroundColor: "var(--bg-card)",
                   scrollMarginTop: "1rem",
                 }}
               >
                 <div
                   style={{
                     fontSize: "0.85rem",
-                    color: "#7a6d61",
+                    color: "var(--ink-muted)",
                     marginBottom: "0.35rem",
                     display: "flex",
                     flexWrap: "wrap",
@@ -90,7 +90,7 @@ export function PostFeed({
                       {post.author.slug ? (
                         <Link
                           href={`/people/${post.author.slug}`}
-                          style={{ color: "#5c5146" }}
+                          style={{ color: "var(--ink-secondary)" }}
                         >
                           {post.author.name}
                         </Link>
@@ -106,7 +106,7 @@ export function PostFeed({
                 <p
                   style={{
                     margin: 0,
-                    color: "#3d332a",
+                    color: "var(--ink-secondary)",
                     whiteSpace: "pre-line",
                   }}
                 >

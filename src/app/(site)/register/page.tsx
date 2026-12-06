@@ -90,7 +90,7 @@ export default function RegisterPage() {
         <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
           Регистрация на годекане
         </h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>
+        <p className="godekan-subtitle">
           Создайте профиль читателя, чтобы участвовать в жизни сообщества.
         </p>
       </header>
@@ -225,7 +225,7 @@ export default function RegisterPage() {
           </div>
 
           {error && (
-            <p style={{ margin: 0, color: "#8b261d", fontSize: "0.9rem" }}>
+            <p style={{ margin: 0, color: "var(--accent-terracotta)", fontSize: "0.9rem" }}>
               {error}
             </p>
           )}
@@ -248,7 +248,7 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p style={{ margin: "1.25rem 0 0", fontSize: "0.92rem", color: "#5c5146" }}>
+        <p className="godekan-muted" style={{ margin: "1.25rem 0 0", fontSize: "0.92rem" }}>
           Уже есть аккаунт?{" "}
           <Link href="/login">Войти</Link>
         </p>

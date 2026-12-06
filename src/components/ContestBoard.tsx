@@ -243,7 +243,7 @@ export function ContestBoard({
           <p
             style={{
               margin: 0,
-              color: "#3d332a",
+              color: "var(--ink-secondary)",
               whiteSpace: "pre-line",
             }}
           >
@@ -259,11 +259,11 @@ export function ContestBoard({
           </h2>
 
           {!isAuthenticated ? (
-            <p style={{ margin: 0, color: "#5c5146" }}>
+            <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
               <Link href="/login">Войдите</Link>, чтобы подать работу на конкурс.
             </p>
           ) : !canSubmit ? (
-            <p style={{ margin: 0, color: "#5c5146" }}>
+            <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
               Подавать работы на конкурс могут участники с ролью автора.
             </p>
           ) : (
@@ -414,7 +414,7 @@ export function ContestBoard({
 
         {entries.length === 0 ? (
           <div className="godekan-card">
-            <p style={{ margin: 0, color: "#5c5146" }}>
+            <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
               Пока нет поданных работ.
             </p>
           </div>
@@ -481,7 +481,7 @@ export function ContestBoard({
                   <p
                     style={{
                       margin: "0 0 1rem",
-                      color: "#3d332a",
+                      color: "var(--ink-secondary)",
                       whiteSpace: "pre-line",
                     }}
                   >
@@ -499,7 +499,7 @@ export function ContestBoard({
                         <div style={{ fontSize: "0.92rem", color: "#2d5a34" }}>
                           <strong>Ваша оценка: {entry.myVote.score} / 10</strong>
                           {entry.myVote.reviewText ? (
-                            <p style={{ margin: "0.35rem 0 0", color: "#3d332a" }}>
+                            <p style={{ margin: "0.35rem 0 0", color: "var(--ink-secondary)" }}>
                               Ваш отзыв: {entry.myVote.reviewText}
                             </p>
                           ) : null}

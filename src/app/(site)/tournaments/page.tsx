@@ -26,7 +26,7 @@ export default async function TournamentsPage() {
         <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
           Командные турниры
         </h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>
+        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
           Командные литературные состязания на основе дуэлей: круговые и на
           выбывание.
         </p>
@@ -40,7 +40,7 @@ export default async function TournamentsPage() {
         </section>
       ) : tournaments.length === 0 ? (
         <section className="godekan-card">
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Активных или завершённых турниров пока нет.
           </p>
         </section>
@@ -81,7 +81,7 @@ export default async function TournamentsPage() {
               </h2>
 
               {tournament.description ? (
-                <p style={{ margin: "0 0 0.75rem", color: "#3d332a" }}>
+                <p style={{ margin: "0 0 0.75rem", color: "var(--ink-secondary)" }}>
                   {tournament.description}
                 </p>
               ) : null}

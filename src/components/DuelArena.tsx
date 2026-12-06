@@ -98,7 +98,7 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
       </h2>
 
       {!isAuthenticated ? (
-        <p style={{ margin: 0, color: "#5c5146" }}>
+        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
           <Link href="/login">Войдите в аккаунт</Link>, чтобы открыть новый вызов.
         </p>
       ) : (
@@ -123,7 +123,7 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
                 width: "100%",
                 padding: "0.5rem 0.65rem",
                 borderRadius: "6px",
-                border: "1px solid #dfd6c9",
+                border: "1px solid var(--border-stone)",
               }}
             />
           </div>
@@ -145,7 +145,7 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
                 width: "100%",
                 padding: "0.5rem 0.65rem",
                 borderRadius: "6px",
-                border: "1px solid #dfd6c9",
+                border: "1px solid var(--border-stone)",
               }}
             />
           </div>
@@ -172,7 +172,7 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
                   width: "100%",
                   padding: "0.5rem 0.65rem",
                   borderRadius: "6px",
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                 }}
               >
                 {DUEL_GENRES.map((item) => (
@@ -198,7 +198,7 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
                   width: "100%",
                   padding: "0.5rem 0.65rem",
                   borderRadius: "6px",
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                 }}
               >
                 {LANGUAGES.map((item) => (
@@ -225,7 +225,7 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
                   width: "100%",
                   padding: "0.5rem 0.65rem",
                   borderRadius: "6px",
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                 }}
               />
             </div>
@@ -244,8 +244,8 @@ export function DuelChallengeForm({ isAuthenticated }: DuelChallengeFormProps) {
               className="godekan-pill"
               style={{
                 cursor: pending ? "wait" : "pointer",
-                backgroundColor: "#2c221a",
-                color: "#fffdf9",
+                backgroundColor: "var(--accent-indigo)",
+                color: "var(--bg-card)",
                 border: "none",
               }}
             >
@@ -406,7 +406,7 @@ export function DuelArena({
           {duel.title}
         </h1>
 
-        <p style={{ margin: "0 0 0.5rem", color: "#3d332a" }}>
+        <p style={{ margin: "0 0 0.5rem", color: "var(--ink-secondary)" }}>
           <strong>Инициатор:</strong> {duel.challenger?.name ?? "Не указан"}
           {" · "}
           <strong>Соперник:</strong> {duel.opponent?.name ?? "Ожидает соперника"}
@@ -464,8 +464,8 @@ export function DuelArena({
               className="godekan-pill"
               style={{
                 cursor: actionPending ? "wait" : "pointer",
-                backgroundColor: "#2c221a",
-                color: "#fffdf9",
+                backgroundColor: "var(--accent-indigo)",
+                color: "var(--bg-card)",
                 border: "none",
               }}
             >
@@ -473,7 +473,7 @@ export function DuelArena({
             </button>
           ) : isChallenger ? (
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
-              <span style={{ color: "#5c5146" }}>
+              <span style={{ color: "var(--ink-secondary)" }}>
                 Ожидаем, пока другой автор примет ваш вызов.
               </span>
               <button
@@ -489,7 +489,7 @@ export function DuelArena({
               </button>
             </div>
           ) : !isAuthenticated ? (
-            <p style={{ margin: 0, color: "#5c5146" }}>
+            <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
               <Link href="/login">Войдите в аккаунт</Link>, чтобы принять этот вызов.
             </p>
           ) : null}
@@ -498,7 +498,7 @@ export function DuelArena({
 
       <section className="godekan-card" style={{ marginBottom: "1.25rem" }}>
         <h2 style={{ margin: "0 0 0.5rem", fontSize: "1.2rem" }}>Тема дуэли</h2>
-        <p style={{ margin: "0 0 0.5rem", color: "#3d332a" }}>
+        <p style={{ margin: "0 0 0.5rem", color: "var(--ink-secondary)" }}>
           {duel.topic ? duel.topic : "Тема пока не предложена."}
         </p>
         <p className="godekan-meta" style={{ margin: "0 0 0.75rem" }}>
@@ -523,7 +523,7 @@ export function DuelArena({
                   flex: "1 1 240px",
                   padding: "0.45rem 0.65rem",
                   borderRadius: "6px",
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                 }}
               />
               <button
@@ -556,8 +556,8 @@ export function DuelArena({
                   className="godekan-pill"
                   style={{
                     cursor: actionPending ? "wait" : "pointer",
-                    backgroundColor: "#2c221a",
-                    color: "#fffdf9",
+                    backgroundColor: "var(--accent-indigo)",
+                    color: "var(--bg-card)",
                     border: "none",
                   }}
                 >
@@ -600,7 +600,7 @@ export function DuelArena({
                     width: "100%",
                     padding: "0.65rem",
                     borderRadius: "6px",
-                    border: "1px solid #dfd6c9",
+                    border: "1px solid var(--border-stone)",
                   }}
                 />
                 <div>
@@ -616,8 +616,8 @@ export function DuelArena({
                     className="godekan-pill"
                     style={{
                       cursor: actionPending ? "wait" : "pointer",
-                      backgroundColor: "#2c221a",
-                      color: "#fffdf9",
+                      backgroundColor: "var(--accent-indigo)",
+                      color: "var(--bg-card)",
                       border: "none",
                     }}
                   >
@@ -627,7 +627,7 @@ export function DuelArena({
               </div>
             )
           ) : (
-            <p style={{ margin: 0, color: "#5c5146" }}>
+            <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
               Тексты будут открыты для чтения и голосования после завершения этапа написания.
             </p>
           )}
@@ -641,7 +641,7 @@ export function DuelArena({
           </h2>
 
           {duel.status === "voting" ? (
-            <div style={{ marginBottom: "0.75rem", color: "#5c5146" }}>
+            <div style={{ marginBottom: "0.75rem", color: "var(--ink-secondary)" }}>
               {votes.myVote ? (
                 <p style={{ margin: 0 }}>
                   Ваш голос учтён: за{" "}
@@ -695,8 +695,8 @@ export function DuelArena({
                   className="godekan-pill"
                   style={{
                     cursor: votePending ? "wait" : "pointer",
-                    backgroundColor: "#2c221a",
-                    color: "#fffdf9",
+                    backgroundColor: "var(--accent-indigo)",
+                    color: "var(--bg-card)",
                     border: "none",
                   }}
                 >
@@ -734,8 +734,8 @@ export function DuelArena({
                   className="godekan-pill"
                   style={{
                     cursor: votePending ? "wait" : "pointer",
-                    backgroundColor: "#2c221a",
-                    color: "#fffdf9",
+                    backgroundColor: "var(--accent-indigo)",
+                    color: "var(--bg-card)",
                     border: "none",
                   }}
                 >

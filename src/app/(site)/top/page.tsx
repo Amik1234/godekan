@@ -43,7 +43,7 @@ export default async function TopPage({ searchParams }: TopPageProps) {
         <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
           ТОП лучших работ
         </h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>
+        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
           Рейтинг произведений по откликам читателей, обсуждениям и свежести публикации.
         </p>
       </header>
@@ -66,9 +66,9 @@ export default async function TopPage({ searchParams }: TopPageProps) {
               style={{
                 padding: "0.35rem 0.75rem",
                 borderRadius: "6px",
-                border: "1px solid #dfd6c9",
-                backgroundColor: isActive ? "#2c221a" : "#fffdf9",
-                color: isActive ? "#fffdf9" : "#2c221a",
+                border: "1px solid var(--border-stone)",
+                backgroundColor: isActive ? "var(--ink-primary)" : "var(--bg-card)",
+                color: isActive ? "var(--bg-card)" : "var(--ink-primary)",
                 textDecoration: "none",
                 fontSize: "0.9rem",
               }}
@@ -93,9 +93,9 @@ export default async function TopPage({ searchParams }: TopPageProps) {
           style={{
             padding: "0.3rem 0.65rem",
             borderRadius: "6px",
-            border: "1px solid #dfd6c9",
-            backgroundColor: !activeLanguage ? "#5c5146" : "#fffdf9",
-            color: !activeLanguage ? "#fffdf9" : "#5c5146",
+            border: "1px solid var(--border-stone)",
+            backgroundColor: !activeLanguage ? "var(--ink-secondary)" : "var(--bg-card)",
+            color: !activeLanguage ? "var(--bg-card)" : "var(--ink-secondary)",
             textDecoration: "none",
             fontSize: "0.85rem",
           }}
@@ -111,9 +111,9 @@ export default async function TopPage({ searchParams }: TopPageProps) {
               style={{
                 padding: "0.3rem 0.65rem",
                 borderRadius: "6px",
-                border: "1px solid #dfd6c9",
-                backgroundColor: isActive ? "#5c5146" : "#fffdf9",
-                color: isActive ? "#fffdf9" : "#5c5146",
+                border: "1px solid var(--border-stone)",
+                backgroundColor: isActive ? "var(--ink-secondary)" : "var(--bg-card)",
+                color: isActive ? "var(--bg-card)" : "var(--ink-secondary)",
                 textDecoration: "none",
                 fontSize: "0.85rem",
               }}
@@ -128,9 +128,9 @@ export default async function TopPage({ searchParams }: TopPageProps) {
         <section
           style={{
             padding: "1.5rem",
-            border: "1px solid #dfd6c9",
+            border: "1px solid var(--border-stone)",
             borderRadius: "8px",
-            backgroundColor: "#fffdf9",
+            backgroundColor: "var(--bg-card)",
           }}
         >
           <p style={{ margin: 0 }}>
@@ -141,9 +141,9 @@ export default async function TopPage({ searchParams }: TopPageProps) {
         <section
           style={{
             padding: "1.5rem",
-            border: "1px solid #dfd6c9",
+            border: "1px solid var(--border-stone)",
             borderRadius: "8px",
-            backgroundColor: "#fffdf9",
+            backgroundColor: "var(--bg-card)",
           }}
         >
           <p style={{ margin: 0 }}>
@@ -164,10 +164,10 @@ export default async function TopPage({ searchParams }: TopPageProps) {
             <li
               key={String(work.id)}
               style={{
-                border: "1px solid #dfd6c9",
+                border: "1px solid var(--border-stone)",
                 borderRadius: "8px",
                 padding: "1.15rem 1.25rem",
-                backgroundColor: "#fffdf9",
+                backgroundColor: "var(--bg-card)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "flex-start",
@@ -179,7 +179,7 @@ export default async function TopPage({ searchParams }: TopPageProps) {
                 <div
                   style={{
                     fontSize: "0.85rem",
-                    color: "#7a6d61",
+                    color: "var(--ink-muted)",
                     marginBottom: "0.25rem",
                   }}
                 >
@@ -194,12 +194,12 @@ export default async function TopPage({ searchParams }: TopPageProps) {
                     {work.title}
                   </Link>
                 </h2>
-                <div style={{ fontSize: "0.9rem", color: "#5c5146" }}>
+                <div style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>
                   Автор:{" "}
                   {work.authorSlug ? (
                     <Link
                       href={`/people/${work.authorSlug}`}
-                      style={{ color: "#5c5146" }}
+                      style={{ color: "var(--ink-secondary)" }}
                     >
                       {work.authorName}
                     </Link>
@@ -212,13 +212,13 @@ export default async function TopPage({ searchParams }: TopPageProps) {
               <div
                 style={{
                   fontSize: "0.85rem",
-                  color: "#5c5146",
+                  color: "var(--ink-secondary)",
                   textAlign: "right",
                 }}
               >
                 <div>Реакций: {work.reactionsCount}</div>
                 <div>Комментариев: {work.commentsCount}</div>
-                <div style={{ fontWeight: 700, color: "#2c221a" }}>
+                <div style={{ fontWeight: 700, color: "var(--ink-primary)" }}>
                   Балл: {work.score}
                 </div>
               </div>

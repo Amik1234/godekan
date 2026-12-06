@@ -51,16 +51,16 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
     return (
       <main>
         <p style={{ marginBottom: "1rem" }}>
-          <Link href="/people" style={{ color: "#5c5146" }}>
+          <Link href="/people" style={{ color: "var(--ink-secondary)" }}>
             ← Ко всем участникам
           </Link>
         </p>
         <section
           style={{
             padding: "1.25rem",
-            border: "1px solid #dfd6c9",
+            border: "1px solid var(--border-stone)",
             borderRadius: "8px",
-            backgroundColor: "#fffdf9",
+            backgroundColor: "var(--bg-card)",
           }}
         >
           <p style={{ margin: 0 }}>
@@ -82,7 +82,7 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
   return (
     <main>
       <p style={{ marginBottom: "1.5rem" }}>
-        <Link href="/people" style={{ color: "#5c5146" }}>
+        <Link href="/people" style={{ color: "var(--ink-secondary)" }}>
           ← Ко всем участникам
         </Link>
       </p>
@@ -90,16 +90,16 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
       <article
         style={{
           padding: "1.5rem",
-          border: "1px solid #dfd6c9",
+          border: "1px solid var(--border-stone)",
           borderRadius: "8px",
-          backgroundColor: "#fffdf9",
+          backgroundColor: "var(--bg-card)",
           marginBottom: "2rem",
         }}
       >
         <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
           {person.name}
         </h1>
-        <p style={{ margin: "0 0 1rem", color: "#6b5d50" }}>
+        <p style={{ margin: "0 0 1rem", color: "var(--ink-muted)" }}>
           <span>{person.rankTitle}</span>
           {" · "}
           <span>{ROLE_LABELS[person.role] ?? person.role}</span>
@@ -109,7 +109,7 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
         {person.bio ? (
           <p style={{ margin: 0, whiteSpace: "pre-line" }}>{person.bio}</p>
         ) : (
-          <p style={{ margin: 0, color: "#7a6f64" }}>
+          <p style={{ margin: 0, color: "var(--ink-muted)" }}>
             Биография пока не заполнена.
           </p>
         )}
@@ -120,11 +120,11 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
           Публикации
         </h2>
         {worksUnavailable ? (
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Не удалось загрузить список публикаций. Попробуйте обновить страницу позже.
           </p>
         ) : works.length === 0 ? (
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Пока нет опубликованных произведений.
           </p>
         ) : (
@@ -142,9 +142,9 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
                 key={String(work.id)}
                 style={{
                   padding: "1rem 1.25rem",
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                   borderRadius: "8px",
-                  backgroundColor: "#fffdf9",
+                  backgroundColor: "var(--bg-card)",
                 }}
               >
                 <Link
@@ -152,12 +152,12 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
                   style={{
                     fontSize: "1.1rem",
                     fontWeight: 600,
-                    color: "#2c221a",
+                    color: "var(--ink-primary)",
                   }}
                 >
                   {work.title}
                 </Link>
-                <div style={{ fontSize: "0.88rem", color: "#6b5d50", marginTop: "0.25rem", display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+                <div style={{ fontSize: "0.88rem", color: "var(--ink-muted)", marginTop: "0.25rem", display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
                   <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
                   <span>·</span>
                   <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>

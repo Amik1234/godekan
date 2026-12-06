@@ -27,7 +27,7 @@ export default async function HallOfFamePage() {
           <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
             Зал славы Годекана
           </h1>
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Ранги мастеров слова, призёры литературных дуэлей и победители конкурсов.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default async function HallOfFamePage() {
             </h2>
 
             {leaderboard.length === 0 ? (
-              <p style={{ margin: 0, color: "#5c5146" }}>
+              <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
                 Завершённых дуэлей пока нет.
               </p>
             ) : (
@@ -69,7 +69,7 @@ export default async function HallOfFamePage() {
                   }}
                 >
                   <thead>
-                    <tr style={{ borderBottom: "1px solid #dfd6c9" }}>
+                    <tr style={{ borderBottom: "1px solid var(--border-stone)" }}>
                       <th style={{ padding: "0.5rem" }}>Место</th>
                       <th style={{ padding: "0.5rem" }}>Автор</th>
                       <th style={{ padding: "0.5rem" }}>Ранг Годекана</th>
@@ -116,7 +116,7 @@ export default async function HallOfFamePage() {
             </h2>
 
             {contestChampions.length === 0 ? (
-              <p style={{ margin: 0, color: "#5c5146" }}>
+              <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
                 Завершённых конкурсов пока нет.
               </p>
             ) : (
@@ -143,7 +143,7 @@ export default async function HallOfFamePage() {
                     </h3>
 
                     {contest.winners.length === 0 ? (
-                      <p style={{ margin: 0, color: "#5c5146" }}>
+                      <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
                         Итоги по работам пока не сформированы.
                       </p>
                     ) : (

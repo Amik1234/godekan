@@ -50,7 +50,7 @@ export default async function ContestsPage() {
         </section>
       ) : contests.length === 0 ? (
         <section className="godekan-card">
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Активных или завершённых конкурсов пока нет.
           </p>
         </section>
@@ -96,7 +96,7 @@ export default async function ContestsPage() {
                 </h2>
 
                 {contest.description ? (
-                  <p style={{ margin: "0 0 0.75rem", color: "#3d332a" }}>
+                  <p style={{ margin: "0 0 0.75rem", color: "var(--ink-secondary)" }}>
                     {contest.description}
                   </p>
                 ) : null}

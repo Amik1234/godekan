@@ -95,7 +95,7 @@ export default async function TournamentDetailPage({
         </h1>
 
         {tournament.description ? (
-          <p style={{ margin: 0, color: "#3d332a", lineHeight: 1.6 }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
             {tournament.description}
           </p>
         ) : null}
@@ -107,7 +107,7 @@ export default async function TournamentDetailPage({
         </h2>
 
         {standings.length === 0 ? (
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Команды ещё не добавлены в турнир.
           </p>
         ) : (
@@ -120,7 +120,7 @@ export default async function TournamentDetailPage({
               }}
             >
               <thead>
-                <tr style={{ borderBottom: "1px solid #dfd6c9", textAlign: "left" }}>
+                <tr style={{ borderBottom: "1px solid var(--border-stone)", textAlign: "left" }}>
                   <th style={{ padding: "0.5rem 0.4rem" }}>#</th>
                   <th style={{ padding: "0.5rem 0.4rem" }}>Команда</th>
                   <th style={{ padding: "0.5rem 0.4rem" }}>Игры</th>
@@ -167,7 +167,7 @@ export default async function TournamentDetailPage({
         </h2>
 
         {tournament.teams.length === 0 ? (
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Список команд пока пуст.
           </p>
         ) : (
@@ -185,19 +185,19 @@ export default async function TournamentDetailPage({
                 key={team.id}
                 style={{
                   padding: "0.75rem",
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                   borderRadius: "8px",
-                  backgroundColor: "#fffdf9",
+                  backgroundColor: "var(--bg-card)",
                 }}
               >
                 <div style={{ fontWeight: 600, marginBottom: "0.35rem" }}>
                   {team.name}
                 </div>
-                <div style={{ fontSize: "0.9rem", color: "#5c5146" }}>
+                <div style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>
                   Капитан: {team.captain ? team.captain.name : "Не назначен"}
                 </div>
                 {team.members.length > 0 ? (
-                  <div style={{ fontSize: "0.9rem", color: "#3d332a", marginTop: "0.25rem" }}>
+                  <div style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", marginTop: "0.25rem" }}>
                     Участники:{" "}
                     {team.members.map((member) => member.name).join(", ")}
                   </div>
@@ -214,7 +214,7 @@ export default async function TournamentDetailPage({
         </h2>
 
         {tournament.duels.length === 0 ? (
-          <p style={{ margin: 0, color: "#5c5146" }}>
+          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
             Дуэли к этому турниру ещё не привязаны.
           </p>
         ) : (
@@ -232,9 +232,9 @@ export default async function TournamentDetailPage({
                 key={String(duel.id)}
                 style={{
                   padding: "0.75rem",
-                  border: "1px solid #dfd6c9",
+                  border: "1px solid var(--border-stone)",
                   borderRadius: "8px",
-                  backgroundColor: "#fffdf9",
+                  backgroundColor: "var(--bg-card)",
                   display: "flex",
                   flexWrap: "wrap",
                   justifyContent: "space-between",
@@ -249,7 +249,7 @@ export default async function TournamentDetailPage({
                   >
                     {duel.title}
                   </Link>
-                  <div style={{ fontSize: "0.88rem", color: "#5c5146" }}>
+                  <div style={{ fontSize: "0.88rem", color: "var(--ink-secondary)" }}>
                     {duel.challenger?.name ?? "Вызывающий"} против{" "}
                     {duel.opponent?.name ?? "Ожидает соперника"}
                   </div>

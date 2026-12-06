@@ -252,14 +252,7 @@ export function WorkInteractions({
         )}
       </div>
 
-      <div
-        style={{
-          padding: "1.25rem",
-          border: "1px solid #dfd6c9",
-          borderRadius: "8px",
-          backgroundColor: "#fffdf9",
-        }}
-      >
+      <div className="godekan-card">
         <h2 style={{ fontSize: "1.25rem", margin: "0 0 1rem" }}>
           Обсуждение на годекане ({visibleCount})
         </h2>
@@ -278,49 +271,36 @@ export function WorkInteractions({
               value={newCommentBody}
               onChange={(e) => setNewCommentBody(e.target.value)}
               placeholder="Поделитесь мыслями..."
+              className="godekan-input"
               style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "0.65rem",
-                borderRadius: "6px",
-                border: "1px solid #dfd6c9",
-                backgroundColor: "#faf7f2",
-                fontFamily: "inherit",
-                fontSize: "0.95rem",
                 marginBottom: "0.6rem",
               }}
             />
             <button
               type="submit"
               disabled={commentSubmitting}
+              className="godekan-btn godekan-btn-primary"
               style={{
-                padding: "0.45rem 1rem",
-                borderRadius: "6px",
-                border: "1px solid #2c221a",
-                backgroundColor: "#2c221a",
-                color: "#fffdf9",
                 cursor: commentSubmitting ? "wait" : "pointer",
-                fontFamily: "inherit",
-                fontSize: "0.92rem",
               }}
             >
               {commentSubmitting ? "Отправка..." : "Отправить комментарий"}
             </button>
           </form>
         ) : (
-          <p style={{ margin: "0 0 1.25rem", color: "#5c5146", fontSize: "0.95rem" }}>
+          <p className="godekan-muted" style={{ margin: "0 0 1.25rem", fontSize: "0.95rem" }}>
             Войдите в аккаунт, чтобы оставлять реакции и комментарии.
           </p>
         )}
 
         {commentError && (
-          <p style={{ margin: "0 0 1rem", color: "#8b261d", fontSize: "0.9rem" }}>
+          <p style={{ margin: "0 0 1rem", color: "var(--accent-terracotta)", fontSize: "0.9rem" }}>
             {commentError}
           </p>
         )}
 
         {topLevelComments.length === 0 ? (
-          <p style={{ margin: 0, color: "#6b5d50" }}>
+          <p className="godekan-muted" style={{ margin: 0 }}>
             Пока нет комментариев. Будьте первым, кто откликнется.
           </p>
         ) : (
@@ -341,9 +321,9 @@ export function WorkInteractions({
                   key={comment.id}
                   style={{
                     padding: "1rem",
-                    border: "1px solid #ece4d8",
+                    border: "1px solid var(--border-stone)",
                     borderRadius: "6px",
-                    backgroundColor: comment.isHidden ? "#f3ede3" : "#faf7f2",
+                    backgroundColor: comment.isHidden ? "var(--bg-stone)" : "var(--bg-paper)",
                   }}
                 >
                   <div
@@ -354,24 +334,24 @@ export function WorkInteractions({
                       gap: "0.5rem",
                       marginBottom: "0.4rem",
                       fontSize: "0.88rem",
-                      color: "#5c5146",
+                      color: "var(--ink-secondary)",
                     }}
                   >
                     <div>
                       {comment.author.slug ? (
                         <Link
                           href={`/people/${comment.author.slug}`}
-                          style={{ color: "#2c221a", fontWeight: 700, textDecoration: "none" }}
+                          style={{ color: "var(--ink-primary)", fontWeight: 700, textDecoration: "none" }}
                         >
                           {comment.author.name}
                         </Link>
                       ) : (
-                        <strong style={{ color: "#2c221a" }}>
+                        <strong style={{ color: "var(--ink-primary)" }}>
                           {comment.author.name}
                         </strong>
                       )}
                       {comment.isHidden && (
-                        <span style={{ marginLeft: "0.5rem", color: "#8b261d" }}>
+                        <span style={{ marginLeft: "0.5rem", color: "var(--accent-terracotta)" }}>
                           (скрыт модератором)
                         </span>
                       )}
@@ -396,7 +376,7 @@ export function WorkInteractions({
                           background: "none",
                           border: "none",
                           padding: 0,
-                          color: "#5c5146",
+                          color: "var(--ink-secondary)",
                           cursor: "pointer",
                           textDecoration: "underline",
                           fontFamily: "inherit",
@@ -414,7 +394,7 @@ export function WorkInteractions({
                           background: "none",
                           border: "none",
                           padding: 0,
-                          color: "#5c5146",
+                          color: "var(--ink-secondary)",
                           cursor: "pointer",
                           textDecoration: "underline",
                           fontFamily: "inherit",
@@ -432,7 +412,7 @@ export function WorkInteractions({
                           background: "none",
                           border: "none",
                           padding: 0,
-                          color: "#8b261d",
+                          color: "var(--accent-terracotta)",
                           cursor: "pointer",
                           textDecoration: "underline",
                           fontFamily: "inherit",
@@ -458,8 +438,8 @@ export function WorkInteractions({
                           boxSizing: "border-box",
                           padding: "0.5rem",
                           borderRadius: "6px",
-                          border: "1px solid #dfd6c9",
-                          backgroundColor: "#fffdf9",
+                          border: "1px solid var(--border-stone)",
+                          backgroundColor: "var(--bg-card)",
                           fontFamily: "inherit",
                           fontSize: "0.9rem",
                           marginBottom: "0.45rem",
@@ -471,9 +451,9 @@ export function WorkInteractions({
                         style={{
                           padding: "0.35rem 0.85rem",
                           borderRadius: "6px",
-                          border: "1px solid #2c221a",
-                          backgroundColor: "#2c221a",
-                          color: "#fffdf9",
+                          border: "1px solid var(--accent-indigo)",
+                          backgroundColor: "var(--accent-indigo)",
+                          color: "var(--bg-card)",
                           cursor: commentSubmitting ? "wait" : "pointer",
                           fontFamily: "inherit",
                           fontSize: "0.85rem",
@@ -490,7 +470,7 @@ export function WorkInteractions({
                         listStyle: "none",
                         padding: "0.75rem 0 0 1.25rem",
                         margin: "0.75rem 0 0",
-                        borderLeft: "2px solid #dfd6c9",
+                        borderLeft: "2px solid var(--border-stone)",
                         display: "grid",
                         gap: "0.65rem",
                       }}
@@ -502,15 +482,15 @@ export function WorkInteractions({
                             padding: "0.65rem 0.85rem",
                             borderRadius: "6px",
                             backgroundColor: reply.isHidden
-                              ? "#f3ede3"
-                              : "#fffdf9",
-                            border: "1px solid #ece4d8",
+                              ? "var(--bg-stone)"
+                              : "var(--bg-card)",
+                            border: "1px solid var(--border-stone)",
                           }}
                         >
                           <div
                             style={{
                               fontSize: "0.85rem",
-                              color: "#5c5146",
+                              color: "var(--ink-secondary)",
                               marginBottom: "0.25rem",
                             }}
                           >
@@ -518,7 +498,7 @@ export function WorkInteractions({
                               <Link
                                 href={`/people/${reply.author.slug}`}
                                 style={{
-                                  color: "#2c221a",
+                                  color: "var(--ink-primary)",
                                   fontWeight: 700,
                                   textDecoration: "none",
                                 }}
@@ -526,12 +506,12 @@ export function WorkInteractions({
                                 {reply.author.name}
                               </Link>
                             ) : (
-                              <strong style={{ color: "#2c221a" }}>
+                              <strong style={{ color: "var(--ink-primary)" }}>
                                 {reply.author.name}
                               </strong>
                             )}
                             {reply.isHidden && (
-                              <span style={{ marginLeft: "0.5rem", color: "#8b261d" }}>
+                              <span style={{ marginLeft: "0.5rem", color: "var(--accent-terracotta)" }}>
                                 (скрыт модератором)
                               </span>
                             )}
@@ -549,7 +529,7 @@ export function WorkInteractions({
                                     background: "none",
                                     border: "none",
                                     padding: 0,
-                                    color: "#5c5146",
+                                    color: "var(--ink-secondary)",
                                     cursor: "pointer",
                                     textDecoration: "underline",
                                     fontFamily: "inherit",
@@ -566,7 +546,7 @@ export function WorkInteractions({
                                     background: "none",
                                     border: "none",
                                     padding: 0,
-                                    color: "#8b261d",
+                                    color: "var(--accent-terracotta)",
                                     cursor: "pointer",
                                     textDecoration: "underline",
                                     fontFamily: "inherit",

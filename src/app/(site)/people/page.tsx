@@ -13,7 +13,7 @@ export default async function PeoplePage() {
         <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
           Люди годекана
         </h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>
+        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
           Каталог авторов, рассказчиков и читателей сообщества «Бумажный годекан».
         </p>
       </header>
@@ -22,9 +22,9 @@ export default async function PeoplePage() {
         <section
           style={{
             padding: "1.25rem",
-            border: "1px solid #dfd6c9",
+            border: "1px solid var(--border-stone)",
             borderRadius: "8px",
-            backgroundColor: "#fffdf9",
+            backgroundColor: "var(--bg-card)",
           }}
         >
           <p style={{ margin: 0 }}>
@@ -35,9 +35,9 @@ export default async function PeoplePage() {
         <section
           style={{
             padding: "1.25rem",
-            border: "1px solid #dfd6c9",
+            border: "1px solid var(--border-stone)",
             borderRadius: "8px",
-            backgroundColor: "#fffdf9",
+            backgroundColor: "var(--bg-card)",
           }}
         >
           <p style={{ margin: 0 }}>
@@ -60,16 +60,16 @@ export default async function PeoplePage() {
               key={person.id}
               style={{
                 padding: "1.25rem",
-                border: "1px solid #dfd6c9",
+                border: "1px solid var(--border-stone)",
                 borderRadius: "8px",
-                backgroundColor: "#fffdf9",
+                backgroundColor: "var(--bg-card)",
               }}
             >
               <div style={{ marginBottom: "0.5rem" }}>
                 <Link
                   href={`/people/${person.slug}`}
                   style={{
-                    color: "#2c221a",
+                    color: "var(--ink-primary)",
                     fontSize: "1.15rem",
                     fontWeight: 700,
                     textDecoration: "none",
@@ -81,7 +81,7 @@ export default async function PeoplePage() {
               <div
                 style={{
                   fontSize: "0.9rem",
-                  color: "#6b5d50",
+                  color: "var(--ink-muted)",
                   marginBottom: "0.5rem",
                 }}
               >
@@ -93,7 +93,7 @@ export default async function PeoplePage() {
                 <div
                   style={{
                     fontSize: "0.9rem",
-                    color: "#5c5146",
+                    color: "var(--ink-secondary)",
                     marginBottom: "0.5rem",
                   }}
                 >
