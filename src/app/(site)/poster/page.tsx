@@ -107,6 +107,70 @@ export default async function PosterPage() {
         </div>
       </section>
 
+      <section style={{ marginBottom: "2rem" }}>
+        <h2 style={{ fontSize: "1.35rem", margin: "0 0 0.75rem" }}>
+          Правила публикации и оформления глав
+        </h2>
+        <article
+          style={{
+            padding: "1.25rem",
+            border: "1px solid #dfd6c9",
+            borderRadius: "8px",
+            backgroundColor: "#fffdf9",
+            display: "grid",
+            gap: "1rem",
+          }}
+        >
+          <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#3d332a", display: "grid", gap: "0.4rem" }}>
+            <li>
+              <strong>Язык и алфавит:</strong> выбирайте один из 9 языковых разделов. Сайт корректно отображает и ищет дагестанские символы (палочку <code>Ӏ</code>, диграфы <code>гъ</code>, <code>къ</code>, <code>кь</code>, <code>хъ</code>).
+            </li>
+            <li>
+              <strong>Малая форма («Слово у очага»):</strong> объём ограничен 1200 символами.
+            </li>
+            <li>
+              <strong>Проверка редакцией:</strong> в личном кабинете сохраните текст как «Черновик» или выберите «Отправить на проверку админу» – после одобрения он появится в общей ленте.
+            </li>
+          </ul>
+
+          <div
+            style={{
+              padding: "1rem",
+              borderRadius: "6px",
+              backgroundColor: "var(--bg-stone)",
+              border: "1px solid #dfd6c9",
+            }}
+          >
+            <h3 style={{ margin: "0 0 0.5rem", fontSize: "1.05rem" }}>
+              Как отметить главы, чтобы читалка построила оглавление
+            </h3>
+            <p style={{ margin: "0 0 0.5rem", color: "#3d332a", fontSize: "0.95rem" }}>
+              Если текст состоит из нескольких глав, начинайте заголовок каждой главы <strong>с новой отдельной строки</strong> одним из трёх способов:
+            </p>
+            <ul style={{ margin: "0 0 0.75rem", paddingLeft: "1.25rem", color: "#3d332a", fontSize: "0.93rem" }}>
+              <li>Ключевым словом: <code>Глава 1. Утро в горах</code>, <code>Часть 1</code>, <code>Пролог</code>, <code>Эпилог</code>, <code>Раздел</code>, <code>Песнь</code>.</li>
+              <li>Заголовком со знаком <code>#</code>: <code># Название главы</code> или <code>## Название главы</code>.</li>
+              <li>Римской цифрой на отдельной строке: <code>I</code>, <code>I.</code>, <code>II</code>, <code>III</code>.</li>
+            </ul>
+            <pre
+              style={{
+                margin: 0,
+                padding: "0.75rem",
+                borderRadius: "6px",
+                backgroundColor: "#fffdf9",
+                border: "1px solid #dfd6c9",
+                fontSize: "0.88rem",
+                overflowX: "auto",
+              }}
+            >{`Пролог
+Снег сошёл с вершин раньше обычного.
+
+Глава 1. Дорога к аулу
+Утро началось с тихого разговора на годекане.`}</pre>
+          </div>
+        </article>
+      </section>
+
       <section>
         <h2 style={{ fontSize: "1.35rem", margin: "0 0 0.75rem" }}>
           Памятки редакции
@@ -134,15 +198,9 @@ export default async function PosterPage() {
               backgroundColor: "#fffdf9",
             }}
           >
-            <h3 style={{ margin: "0 0 0.5rem", fontSize: "1.15rem" }}>
-              Базовые правила публикации
-            </h3>
-            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#3d332a" }}>
-              <li>Указывайте точный язык оригинала или перевода из 9 доступных вариантов.</li>
-              <li>Малая форма ограничена объёмом до 1200 символов.</li>
-              <li>Для переводов указывайте связь с оригинальным произведением.</li>
-              <li>Новые тексты проходят проверку модератора перед выходом на главную витрину.</li>
-            </ul>
+            <p style={{ margin: 0, color: "#5c5146" }}>
+              Дополнительных памяток редакции пока нет.
+            </p>
           </article>
         ) : (
           <ul

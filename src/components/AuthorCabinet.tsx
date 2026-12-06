@@ -378,7 +378,10 @@ export function AuthorCabinet({
                 style={{ padding: "0.65rem", borderRadius: "6px", border: "1px solid var(--border-stone)", fontFamily: "var(--font-serif)" }}
               />
               <span className="godekan-muted" style={{ fontSize: "0.85rem" }}>
-                Подсказка для глав: начинайте каждую главу с новой строки словами «Глава 1», «Часть 1», «Пролог», «# Название» или римскими цифрами («I», «II», «III») – читалка сама построит оглавление.
+                Подсказка для глав: начинайте каждую главу с новой строки словами «Глава 1», «Часть 1», «Пролог», «# Название» или римскими цифрами («I», «II», «III») – читалка сама построит оглавление.{" "}
+                <Link href="/poster" className="godekan-link">
+                  Полные правила публикации →
+                </Link>
               </span>
             </label>
 
