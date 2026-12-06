@@ -62,21 +62,22 @@ body {
     position: fixed;
     top: 0;
     bottom: 0;
-    width: 22px;
+    width: 18px;
     pointer-events: none;
     z-index: 5;
-    opacity: 0.24;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='44' viewBox='0 0 22 44'%3E%3Cpolygon points='11,3 18,11 11,19 4,11' fill='none' stroke='%231d3557' stroke-width='1.3'/%3E%3Cpolygon points='11,25 18,33 11,41 4,33' fill='none' stroke='%23a66323' stroke-width='1.3'/%3E%3Ccircle cx='11' cy='11' r='1.5' fill='%23a66323'/%3E%3Ccircle cx='11' cy='33' r='1.5' fill='%231d3557'/%3E%3C/svg%3E");
+    opacity: 0.72;
+    background-image: url("/images/carpet/border-v.png");
+    background-size: 18px auto;
     background-repeat: repeat-y;
     background-position: center top;
   }
 
   body::before {
-    left: 10px;
+    left: 6px;
   }
 
   body::after {
-    right: 10px;
+    right: 6px;
   }
 }
 
@@ -119,7 +120,6 @@ textarea {
 /* Header & Navigation */
 .godekan-header {
   background: linear-gradient(180deg, #162944 0%, #1d3557 100%);
-  border-bottom: 3px solid var(--accent-ochre);
   box-shadow: 0 4px 16px rgba(20, 23, 26, 0.16);
   font-family: var(--font-sans);
   position: relative;
@@ -129,7 +129,7 @@ textarea {
 .godekan-header-inner {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 0.9rem 1.25rem 0.65rem;
+  padding: 0.9rem 1.25rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -137,10 +137,13 @@ textarea {
   gap: 0.75rem 1.5rem;
 }
 
-.godekan-header-ornament {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 0 1.25rem 0.45rem;
+.godekan-carpet-strip {
+  width: 100%;
+  height: 16px;
+  background-image: url("/images/carpet/border-h.png");
+  background-size: auto 16px;
+  background-repeat: repeat-x;
+  background-position: center;
 }
 
 .godekan-brand {
