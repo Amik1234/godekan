@@ -1,0 +1,258 @@
+import { APIError, type CollectionConfig } from "payload";
+import { getUserRole, isModeratorOrAdmin } from "../lib/access/roles";
+import { extractRelationId } from "../lib/contests/rules";
+import {
+  canAcceptDuel,
+  DUEL_GENRES,
+  DUEL_STATUSES,
+  type DuelStatus,
+  isDuelStatus,
+  isSubmissionExpired,
+} from "../lib/duels/rules";
+import { LANGUAGES } from "../lib/languages";
+
+export const Duels: CollectionConfig = {
+  slug: "duels",
+  labels: {
+    singular: "Дуэль",
+    plural: "Дуэли",
+  },
+  admin: {
+    useAsTitle: "title",
+  },
+  hooks: {
+    beforeValidate: [
+      ({ data, operation, originalDoc, req }) => {
+        if (!data) return data;
+
+        const isModerator = isModeratorOrAdmin(getUserRole(req.user));
+
+        if (operation === "create" && req.user && !isModerator) {
+          data.challenger = req.user.id;
+          data.status = "open";
+          data.opponent = null;
+          data.winner = null;
+          data.opponentText = undefined;
+          data.topicAgreedByOpponent = false;
+        }
+
+        if (operation === "update" && req.user && originalDoc && !isModerator) {
+          const userId = String(req.user.id);
+          const challengerId = String(
+            extractRelationId(originalDoc.challenger) ?? "",
+          );
+          const opponentId = String(
+            extractRelationId(originalDoc.opponent) ?? "",
+          );
+          const currentStatus: DuelStatus = isDuelStatus(originalDoc.status)
+            ? originalDoc.status
+            : "open";
+
+          const isChallenger = userId === challengerId;
+          const isOpponent = Boolean(opponentId) && userId === opponentId;
+
+          if (!isChallenger && !isOpponent) {
+            if (
+              !canAcceptDuel({
+                challengerId,
+                userId,
+                status: currentStatus,
+              })
+            ) {
+              throw new APIError("У вас нет прав на изменение этой дуэли.", 403);
+            }
+
+            data.opponent = req.user.id;
+            data.status = "writing";
+            data.challenger = originalDoc.challenger;
+            data.winner = originalDoc.winner ?? null;
+            data.challengerText = originalDoc.challengerText;
+            return data;
+          }
+
+          // Participants cannot reassign challenger, opponent, or winner directly.
+          data.challenger = originalDoc.challenger;
+          data.opponent = originalDoc.opponent ?? null;
+          data.winner = originalDoc.winner ?? null;
+
+          if (
+            data.status !== undefined &&
+            data.status !== currentStatus &&
+            !(
+              isChallenger &&
+              currentStatus === "open" &&
+              data.status === "cancelled"
+            )
+          ) {
+            throw new APIError(
+              "Недопустимое изменение статуса дуэли.",
+              403,
+            );
+          }
+
+          if (
+            typeof data.topic === "string" &&
+            data.topic !== originalDoc.topic
+          ) {
+            if (isChallenger) {
+              data.topicAgreedByOpponent = false;
+            } else {
+              data.topicAgreedByChallenger = false;
+            }
+          }
+
+          if (isChallenger) {
+            data.topicAgreedByOpponent = Boolean(
+              originalDoc.topicAgreedByOpponent,
+            );
+            data.opponentText = originalDoc.opponentText;
+          } else {
+            data.topicAgreedByChallenger = Boolean(
+              originalDoc.topicAgreedByChallenger,
+            );
+            data.challengerText = originalDoc.challengerText;
+          }
+
+          const submittingOwnText =
+            (isChallenger &&
+              data.challengerText !== undefined &&
+              data.challengerText !== originalDoc.challengerText) ||
+            (isOpponent &&
+              data.opponentText !== undefined &&
+              data.opponentText !== originalDoc.opponentText);
+
+          if (submittingOwnText) {
+            if (currentStatus !== "writing") {
+              throw new APIError(
+                "Подача текста возможна только на этапе написания.",
+                403,
+              );
+            }
+            if (
+              originalDoc.submissionDeadline &&
+              isSubmissionExpired(
+                String(originalDoc.submissionDeadline),
+                new Date().toISOString(),
+              )
+            ) {
+              throw new APIError("Срок подачи текста на дуэль истёк.", 403);
+            }
+          }
+        }
+
+        return data;
+      },
+    ],
+  },
+  access: {
+    read: () => true,
+    create: ({ req }) => Boolean(req.user),
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => isModeratorOrAdmin(getUserRole(req.user)),
+  },
+  fields: [
+    {
+      name: "title",
+      type: "text",
+      required: true,
+      label: "Название дуэли",
+    },
+    {
+      name: "topic",
+      type: "textarea",
+      label: "Тема дуэли",
+    },
+    {
+      name: "topicAgreedByChallenger",
+      type: "checkbox",
+      defaultValue: false,
+      label: "Тема согласована инициатором",
+    },
+    {
+      name: "topicAgreedByOpponent",
+      type: "checkbox",
+      defaultValue: false,
+      label: "Тема согласована соперником",
+    },
+    {
+      name: "language",
+      type: "select",
+      required: true,
+      defaultValue: "russian",
+      label: "Язык",
+      options: LANGUAGES.map((lang) => ({
+        label: lang.label,
+        value: lang.slug,
+      })),
+    },
+    {
+      name: "genre",
+      type: "select",
+      required: true,
+      label: "Жанр",
+      options: DUEL_GENRES.map((genre) => ({
+        label: genre.label,
+        value: genre.slug,
+      })),
+    },
+    {
+      name: "status",
+      type: "select",
+      required: true,
+      defaultValue: "open",
+      index: true,
+      label: "Статус",
+      options: DUEL_STATUSES.map((status) => ({
+        label: status.label,
+        value: status.slug,
+      })),
+    },
+    {
+      name: "challenger",
+      type: "relationship",
+      relationTo: "users",
+      required: true,
+      index: true,
+      label: "Инициатор",
+    },
+    {
+      name: "opponent",
+      type: "relationship",
+      relationTo: "users",
+      required: false,
+      index: true,
+      label: "Соперник",
+    },
+    {
+      name: "submissionDeadline",
+      type: "date",
+      label: "Дедлайн подачи текстов",
+    },
+    {
+      name: "votingDeadline",
+      type: "date",
+      label: "Дедлайн голосования",
+    },
+    {
+      name: "challengerText",
+      type: "textarea",
+      label: "Текст инициатора",
+    },
+    {
+      name: "opponentText",
+      type: "textarea",
+      label: "Текст соперника",
+    },
+    {
+      name: "winner",
+      type: "select",
+      required: false,
+      label: "Победитель",
+      options: [
+        { label: "Инициатор", value: "challenger" },
+        { label: "Соперник", value: "opponent" },
+        { label: "Ничья", value: "draw" },
+      ],
+    },
+  ],
+};

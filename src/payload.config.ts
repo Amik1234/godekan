@@ -8,6 +8,8 @@ import { Comments } from "./collections/Comments";
 import { ContestEntries } from "./collections/ContestEntries";
 import { Contests } from "./collections/Contests";
 import { ContestVotes } from "./collections/ContestVotes";
+import { Duels } from "./collections/Duels";
+import { DuelVotes } from "./collections/DuelVotes";
 import { Posts } from "./collections/Posts";
 import { Reactions } from "./collections/Reactions";
 import { Users } from "./collections/Users";
@@ -30,6 +32,8 @@ export default buildConfig({
     Contests,
     ContestEntries,
     ContestVotes,
+    Duels,
+    DuelVotes,
   ],
   editor: lexicalEditor(),
   i18n: {
