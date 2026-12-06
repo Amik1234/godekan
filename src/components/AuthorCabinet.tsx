@@ -1,0 +1,402 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { WORK_GENRES, type WorkGenre, type WorkStatus } from "@/collections/Works";
+import type { CabinetUser, CabinetWorkItem } from "@/lib/cabinet/queries";
+import { LANGUAGE_LABELS, LANGUAGES, type LanguageSlug } from "@/lib/languages";
+
+const STATUS_LABELS: Record<WorkStatus, string> = {
+  draft: "Черновик",
+  pending: "На проверке",
+  published: "Опубликовано",
+};
+
+export function AuthorCabinet({
+  user,
+  initialWorks,
+}: {
+  user: CabinetUser;
+  initialWorks: CabinetWorkItem[];
+}) {
+  const router = useRouter();
+  const [works, setWorks] = useState<CabinetWorkItem[]>(initialWorks);
+  const [tab, setTab] = useState<"works" | "new" | "profile">("works");
+
+  // New / Edit work state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [genre, setGenre] = useState<WorkGenre>("prose");
+  const [language, setLanguage] = useState<LanguageSlug>("russian");
+  const [status, setStatus] = useState<WorkStatus>("draft");
+  const [workMessage, setWorkMessage] = useState<string | null>(null);
+  const [workError, setWorkError] = useState<string | null>(null);
+  const [workPending, setWorkPending] = useState(false);
+
+  // Profile state
+  const [name, setName] = useState(user.name);
+  const [aulOrigin, setAulOrigin] = useState(user.aulOrigin);
+  const [bio, setBio] = useState(user.bio);
+  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profilePending, setProfilePending] = useState(false);
+
+  function startEdit(w: CabinetWorkItem) {
+    setEditingId(w.id);
+    setTitle(w.title);
+    setBody(w.body);
+    setGenre(w.genre);
+    setLanguage(w.language);
+    setStatus(w.status === "published" ? "published" : "draft");
+    setWorkError(null);
+    setWorkMessage(null);
+    setTab("new");
+  }
+
+  function resetWorkForm() {
+    setEditingId(null);
+    setTitle("");
+    setBody("");
+    setGenre("prose");
+    setLanguage("russian");
+    setStatus("draft");
+  }
+
+  async function handleSaveWork(e: FormEvent) {
+    e.preventDefault();
+    setWorkPending(true);
+    setWorkError(null);
+    setWorkMessage(null);
+
+    try {
+      const url = editingId ? `/api/cabinet/works/${editingId}` : "/api/cabinet/works";
+      const method = editingId ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, body, genre, language, status }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setWorkError(data.error ?? "Не удалось сохранить произведение.");
+        return;
+      }
+
+      const saved = data.work as Record<string, unknown>;
+      const mapped: CabinetWorkItem = {
+        id: String(saved.id ?? editingId ?? ""),
+        title: String(saved.title ?? title),
+        slug: String(saved.slug ?? ""),
+        body: String(saved.body ?? body),
+        genre: (saved.genre as WorkGenre) ?? genre,
+        language: (saved.language as LanguageSlug) ?? language,
+        status: (saved.status as WorkStatus) ?? status,
+      };
+
+      setWorks((prev) =>
+        editingId
+          ? prev.map((item) => (item.id === editingId ? mapped : item))
+          : [mapped, ...prev],
+      );
+      setWorkMessage(editingId ? "Произведение обновлено." : "Произведение сохранено.");
+      resetWorkForm();
+      setTab("works");
+      router.refresh();
+    } catch {
+      setWorkError("Ошибка соединения с сервером.");
+    } finally {
+      setWorkPending(false);
+    }
+  }
+
+  async function handleDeleteWork(id: string) {
+    try {
+      const res = await fetch(`/api/cabinet/works/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setWorkError(data.error ?? "Не удалось удалить произведение.");
+        return;
+      }
+      setWorks((prev) => prev.filter((item) => item.id !== id));
+      router.refresh();
+    } catch {
+      setWorkError("Ошибка соединения с сервером.");
+    }
+  }
+
+  async function handleSaveProfile(e: FormEvent) {
+    e.preventDefault();
+    setProfilePending(true);
+    setProfileError(null);
+    setProfileMessage(null);
+
+    try {
+      const res = await fetch("/api/cabinet/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, aulOrigin, bio }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setProfileError(data.error ?? "Не удалось обновить профиль.");
+        return;
+      }
+      setProfileMessage("Профиль успешно обновлен.");
+      router.refresh();
+    } catch {
+      setProfileError("Ошибка соединения с сервером.");
+    } finally {
+      setProfilePending(false);
+    }
+  }
+
+  return (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setTab("works")}
+          className={tab === "works" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+        >
+          Мои произведения ({works.length})
+        </button>
+        {user.canPublish && (
+          <button
+            type="button"
+            onClick={() => {
+              resetWorkForm();
+              setTab("new");
+            }}
+            className={tab === "new" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+          >
+            {editingId ? "Редактирование" : "Новое произведение"}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setTab("profile")}
+          className={tab === "profile" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+        >
+          Мой профиль
+        </button>
+      </div>
+
+      {workMessage && (
+        <div className="godekan-card" style={{ borderColor: "var(--accent-slate)" }}>
+          <p style={{ margin: 0 }}>{workMessage}</p>
+        </div>
+      )}
+      {workError && (
+        <div className="godekan-card" style={{ borderColor: "var(--accent-terracotta)" }}>
+          <p style={{ margin: 0 }}>{workError}</p>
+        </div>
+      )}
+
+      {tab === "works" && (
+        <section className="godekan-card">
+          <h2 style={{ marginBottom: "0.75rem" }}>Мои произведения и черновики</h2>
+          {!user.canPublish && (
+            <p className="godekan-muted" style={{ marginBottom: "1rem" }}>
+              У вас роль читателя: вы можете голосовать, комментировать и участвовать в дуэлях.
+              Для публикации произведений попросите редакцию выдать статус автора.
+            </p>
+          )}
+          {works.length === 0 ? (
+            <p className="godekan-muted">У вас пока нет произведений.</p>
+          ) : (
+            <div style={{ display: "grid", gap: "1rem" }}>
+              {works.map((w) => (
+                <article
+                  key={w.id}
+                  style={{
+                    borderBottom: "1px solid var(--border-stone)",
+                    paddingBottom: "0.75rem",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "1rem",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div>
+                    <p className="godekan-kicker" style={{ marginBottom: "0.2rem" }}>
+                      {STATUS_LABELS[w.status]} · {LANGUAGE_LABELS[w.language]} ·{" "}
+                      {WORK_GENRES.find((g) => g.slug === w.genre)?.label ?? w.genre}
+                    </p>
+                    <h3 style={{ margin: 0 }}>
+                      {w.status === "published" && w.slug ? (
+                        <Link href={`/works/${w.slug}`} className="godekan-link">
+                          {w.title}
+                        </Link>
+                      ) : (
+                        w.title
+                      )}
+                    </h3>
+                  </div>
+                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                    <button
+                      type="button"
+                      onClick={() => startEdit(w)}
+                      className="godekan-btn"
+                    >
+                      Редактировать
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteWork(w.id)}
+                      className="godekan-btn"
+                    >
+                      Удалить
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === "new" && user.canPublish && (
+        <section className="godekan-card">
+          <h2 style={{ marginBottom: "1rem" }}>
+            {editingId ? "Редактировать произведение" : "Опубликовать произведение"}
+          </h2>
+          <form onSubmit={handleSaveWork} style={{ display: "grid", gap: "1rem" }}>
+            <label style={{ display: "grid", gap: "0.35rem" }}>
+              <span>Название</span>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Например: Песня о старом ауле"
+                style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+              />
+            </label>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}>
+              <label style={{ display: "grid", gap: "0.35rem" }}>
+                <span>Язык</span>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as LanguageSlug)}
+                  style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.slug} value={l.slug}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label style={{ display: "grid", gap: "0.35rem" }}>
+                <span>Жанр</span>
+                <select
+                  value={genre}
+                  onChange={(e) => setGenre(e.target.value as WorkGenre)}
+                  style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+                >
+                  {WORK_GENRES.map((g) => (
+                    <option key={g.slug} value={g.slug}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label style={{ display: "grid", gap: "0.35rem" }}>
+                <span>Статус</span>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as WorkStatus)}
+                  style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+                >
+                  <option value="draft">Черновик</option>
+                  <option value="published">Опубликовать сразу</option>
+                </select>
+              </label>
+            </div>
+
+            <label style={{ display: "grid", gap: "0.35rem" }}>
+              <span>
+                Текст {genre === "short" ? `(символов: ${body.trim().length} / 1200)` : ""}
+              </span>
+              <textarea
+                required
+                rows={10}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Напишите текст произведения..."
+                style={{ padding: "0.65rem", borderRadius: "6px", border: "1px solid var(--border-stone)", fontFamily: "var(--font-serif)" }}
+              />
+            </label>
+
+            <div style={{ display: "flex", gap: "0.6rem" }}>
+              <button type="submit" disabled={workPending} className="godekan-btn godekan-btn-primary">
+                {workPending ? "Сохранение..." : editingId ? "Сохранить изменения" : "Сохранить"}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetWorkForm();
+                    setTab("works");
+                  }}
+                  className="godekan-btn"
+                >
+                  Отмена
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
+      )}
+
+      {tab === "profile" && (
+        <section className="godekan-card">
+          <h2 style={{ marginBottom: "1rem" }}>Редактирование профиля</h2>
+          {profileMessage && <p style={{ color: "var(--accent-slate)" }}>{profileMessage}</p>}
+          {profileError && <p style={{ color: "var(--accent-terracotta)" }}>{profileError}</p>}
+          <form onSubmit={handleSaveProfile} style={{ display: "grid", gap: "1rem" }}>
+            <label style={{ display: "grid", gap: "0.35rem" }}>
+              <span>Имя или псевдоним</span>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+              />
+            </label>
+            <label style={{ display: "grid", gap: "0.35rem" }}>
+              <span>Родовой аул или город</span>
+              <input
+                type="text"
+                value={aulOrigin}
+                onChange={(e) => setAulOrigin(e.target.value)}
+                placeholder="Например: Хунзах, Кубачи, Ахты..."
+                style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+              />
+            </label>
+            <label style={{ display: "grid", gap: "0.35rem" }}>
+              <span>О себе</span>
+              <textarea
+                rows={4}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                style={{ padding: "0.55rem", borderRadius: "6px", border: "1px solid var(--border-stone)" }}
+              />
+            </label>
+            <div>
+              <button type="submit" disabled={profilePending} className="godekan-btn godekan-btn-primary">
+                {profilePending ? "Сохранение..." : "Сохранить профиль"}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+    </div>
+  );
+}

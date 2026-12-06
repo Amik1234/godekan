@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Noto_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { Header } from "@/components/Header";
+import { getCurrentHeaderUser } from "@/lib/cabinet/queries";
 import "../globals.css";
 
 const notoSerif = Noto_Serif({
@@ -24,11 +25,12 @@ export const metadata: Metadata = {
     "Литературный журнал и сообщество авторов на языках Дагестана и русском языке",
 };
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const currentUser = await getCurrentHeaderUser();
   return (
     <html lang="ru" className={`${notoSerif.variable} ${inter.variable}`}>
       <body>
-        <Header />
+        <Header currentUser={currentUser} />
         <div className="godekan-shell">{children}</div>
         <footer className="godekan-footer">
           <div className="godekan-footer-inner">

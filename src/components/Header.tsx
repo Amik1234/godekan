@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Главная" },
@@ -18,11 +19,27 @@ const NAV_ITEMS = [
   { href: "/news", label: "Новости" },
   { href: "/poster", label: "Авторам" },
   { href: "/people", label: "Люди" },
-  { href: "/login", label: "Войти" },
 ] as const;
 
-export function Header() {
+export function Header({
+  currentUser = null,
+}: {
+  currentUser?: { id: string; name: string } | null;
+}) {
   const pathname = usePathname() ?? "/";
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/users/logout", { method: "POST" });
+      router.push("/");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <header className="godekan-header">
@@ -34,24 +51,60 @@ export function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Основная навигация" className="godekan-nav">
+        <nav className="godekan-nav" aria-label="Основная навигация">
           {NAV_ITEMS.map((item) => {
             const isActive =
               item.href === "/"
                 ? pathname === "/"
                 : pathname === item.href || pathname.startsWith(`${item.href}/`);
-
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="godekan-nav-link"
+                className={
+                  isActive ? "godekan-nav-link is-active" : "godekan-nav-link"
+                }
                 aria-current={isActive ? "page" : undefined}
               >
                 {item.label}
               </Link>
             );
           })}
+
+          {currentUser ? (
+            <>
+              <Link
+                href="/cabinet"
+                className={
+                  pathname === "/cabinet" || pathname.startsWith("/cabinet/")
+                    ? "godekan-nav-link is-active"
+                    : "godekan-nav-link"
+                }
+              >
+                Кабинет ({currentUser.name})
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="godekan-nav-link"
+                style={{ cursor: "pointer", background: "transparent", border: "none" }}
+              >
+                {loggingOut ? "Выход..." : "Выйти"}
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className={
+                pathname === "/login"
+                  ? "godekan-nav-link is-active"
+                  : "godekan-nav-link"
+              }
+            >
+              Войти
+            </Link>
+          )}
         </nav>
       </div>
     </header>
