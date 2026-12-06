@@ -1,17 +1,22 @@
 :root {
-  --bg-paper: #f6f2e9;
-  --bg-card: #fffdf8;
-  --bg-stone: #ece5d6;
-  --bg-stone-hover: #e3dac8;
-  --ink-primary: #1f1b17;
-  --ink-secondary: #4a4238;
-  --ink-muted: #685e52;
-  --border-stone: #d8cebe;
-  --border-strong: #bfb29e;
+  /* Limestone, Kubachi Indigo & Engraved Ochre */
+  --bg-paper: #f4f3ee;
+  --bg-card: #ffffff;
+  --bg-stone: #e9e7df;
+  --bg-stone-hover: #dfdcd1;
+  --ink-primary: #14171a;
+  --ink-secondary: #3b4046;
+  --ink-muted: #5f666e;
+  --border-stone: #d3d0c5;
+  --border-strong: #b6b2a4;
+  --accent-indigo: #1d3557;
+  --accent-indigo-soft: #e9eef4;
+  --accent-ochre: #a66323;
+  --accent-ochre-soft: #f6ede2;
   --accent-terracotta: #8a3f2b;
   --accent-terracotta-soft: #f5ebe6;
-  --accent-slate: #2b4147;
-  --accent-slate-soft: #e8eef0;
+  --accent-slate: #1d3557;
+  --accent-slate-soft: #e9eef4;
   --font-serif: var(--font-noto-serif), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -35,13 +40,13 @@ body {
 }
 
 a {
-  color: var(--accent-slate);
+  color: var(--accent-indigo);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--accent-terracotta);
+  color: var(--accent-ochre);
 }
 
 a:focus-visible,
@@ -49,7 +54,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--accent-terracotta);
+  outline: 2px solid var(--accent-indigo);
   outline-offset: 2px;
 }
 
@@ -59,8 +64,8 @@ h3,
 h4 {
   font-family: var(--font-serif);
   color: var(--ink-primary);
-  letter-spacing: -0.01em;
-  line-height: 1.25;
+  letter-spacing: -0.015em;
+  line-height: 1.24;
 }
 
 button,
@@ -78,7 +83,7 @@ textarea {
 }
 
 .godekan-header-inner {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 0.9rem 1.25rem;
   display: flex;
@@ -96,14 +101,14 @@ textarea {
 }
 
 .godekan-brand:hover {
-  color: var(--accent-terracotta);
+  color: var(--accent-indigo);
 }
 
 .godekan-brand-title {
   font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
 }
 
@@ -111,7 +116,7 @@ textarea {
   font-family: var(--font-sans);
   font-size: 0.75rem;
   color: var(--ink-muted);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .godekan-nav {
@@ -125,7 +130,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   padding: 0.4rem 0.7rem;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--ink-secondary);
@@ -140,8 +145,8 @@ textarea {
 
 .godekan-nav-link[aria-current="page"],
 .godekan-nav-trigger.is-active {
-  background-color: var(--ink-primary);
-  color: var(--bg-card);
+  background-color: var(--accent-indigo);
+  color: #ffffff;
 }
 
 .godekan-nav-group {
@@ -153,7 +158,7 @@ textarea {
   align-items: center;
   gap: 0.25rem;
   padding: 0.4rem 0.7rem;
-  border-radius: 6px;
+  border-radius: 4px;
   border: none;
   background: transparent;
   font-size: 0.9rem;
@@ -172,12 +177,12 @@ textarea {
   position: absolute;
   top: calc(100% + 0.35rem);
   left: 0;
-  min-width: 210px;
+  min-width: 215px;
   padding: 0.4rem;
-  border-radius: 8px;
+  border-radius: 4px;
   background-color: var(--bg-card);
-  border: 1px solid var(--border-stone);
-  box-shadow: 0 8px 24px rgba(31, 27, 23, 0.1);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 20px rgba(20, 23, 26, 0.08);
   display: grid;
   gap: 0.15rem;
   z-index: 50;
@@ -186,7 +191,7 @@ textarea {
 .godekan-nav-dropdown-link {
   display: block;
   padding: 0.45rem 0.7rem;
-  border-radius: 6px;
+  border-radius: 3px;
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--ink-secondary);
@@ -200,16 +205,21 @@ textarea {
 }
 
 .godekan-nav-dropdown-link[aria-current="page"] {
-  background-color: var(--bg-stone);
-  color: var(--accent-terracotta);
+  background-color: var(--accent-indigo-soft);
+  color: var(--accent-indigo);
   font-weight: 600;
 }
 
 /* Main Page Shell */
 .godekan-shell {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 2rem 1.25rem 4rem;
+}
+
+.godekan-container {
+  width: 100%;
+  margin: 0 auto;
 }
 
 .godekan-footer {
@@ -221,7 +231,7 @@ textarea {
 }
 
 .godekan-footer-inner {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 1.25rem;
   display: flex;
@@ -230,19 +240,107 @@ textarea {
   gap: 0.5rem 1.5rem;
 }
 
-/* Reusable Surfaces & Typography Helpers */
+/* Editorial Surfaces, Typography & Controls */
 .godekan-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-stone);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 1.25rem;
+}
+
+.godekan-hero {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-left: 3px solid var(--accent-indigo);
+  border-radius: 3px;
+  padding: 1.5rem 1.5rem;
+}
+
+.godekan-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-ochre);
+  margin: 0 0 0.35rem;
+}
+
+.godekan-h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--ink-primary);
+}
+
+.godekan-subtitle {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 1.02rem;
+  max-width: 64ch;
+}
+
+.godekan-link {
+  color: var(--accent-indigo);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.godekan-link:hover {
+  color: var(--accent-ochre);
+}
+
+.godekan-muted {
+  color: var(--ink-muted);
+}
+
+.godekan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  min-height: 38px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.godekan-btn:hover:not(:disabled) {
+  background-color: var(--bg-stone);
+  border-color: var(--accent-indigo);
+  color: var(--ink-primary);
+}
+
+.godekan-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.godekan-btn-primary {
+  background-color: var(--accent-indigo);
+  border-color: var(--accent-indigo);
+  color: #ffffff;
+}
+
+.godekan-btn-primary:hover:not(:disabled) {
+  background-color: #162944;
+  border-color: #162944;
+  color: #ffffff;
 }
 
 .godekan-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.35rem 0.75rem;
-  border-radius: 6px;
+  padding: 0.38rem 0.78rem;
+  border-radius: 4px;
   border: 1px solid var(--border-stone);
   background-color: var(--bg-card);
   color: var(--ink-primary);
@@ -254,7 +352,7 @@ textarea {
 
 .godekan-pill:hover {
   background-color: var(--bg-stone);
-  border-color: var(--border-strong);
+  border-color: var(--accent-indigo);
   color: var(--ink-primary);
 }
 
@@ -262,6 +360,34 @@ textarea {
   font-family: var(--font-sans);
   font-size: 0.85rem;
   color: var(--ink-muted);
+}
+
+/* Asymmetric Editorial Spread (Homepage) */
+.godekan-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.godekan-spread-main,
+.godekan-spread-rail {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.godekan-ornament {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0.25rem 0;
+  color: var(--border-strong);
+}
+
+@media (max-width: 860px) {
+  .godekan-spread {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Work Reader Controls */
@@ -274,7 +400,7 @@ textarea {
   padding: 0.6rem 0.9rem;
   margin-bottom: 1.25rem;
   border: 1px solid var(--border-stone);
-  border-radius: 6px;
+  border-radius: 4px;
   background-color: var(--bg-paper);
   font-family: var(--font-sans);
 }
@@ -293,7 +419,7 @@ textarea {
   height: 2rem;
   padding: 0 0.55rem;
   border: 1px solid var(--border-stone);
-  border-radius: 5px;
+  border-radius: 4px;
   background-color: var(--bg-card);
   color: var(--ink-primary);
   font-size: 0.85rem;
@@ -303,7 +429,7 @@ textarea {
 
 .godekan-reader-btn:hover:not(:disabled) {
   background-color: var(--bg-stone);
-  border-color: var(--border-strong);
+  border-color: var(--accent-indigo);
 }
 
 .godekan-reader-btn:disabled {
@@ -312,9 +438,13 @@ textarea {
 }
 
 @media (max-width: 640px) {
+  .godekan-reader-btn,
+  .godekan-btn {
+    min-height: 44px;
+  }
+
   .godekan-reader-btn {
     min-width: 44px;
-    min-height: 44px;
     padding: 0 0.75rem;
   }
 
