@@ -85,7 +85,12 @@ export const Posts: CollectionConfig = {
       ({ data, operation, req, originalDoc }) => {
         if (!data) return data;
 
-        if (!data.slug && typeof data.title === "string" && data.title.trim()) {
+        if (
+          (operation === "create" || !originalDoc?.slug) &&
+          !data.slug &&
+          typeof data.title === "string" &&
+          data.title.trim()
+        ) {
           data.slug = slugifyTitle(data.title);
         }
 

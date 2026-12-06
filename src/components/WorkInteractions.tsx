@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   MOUNTAIN_REACTIONS,
+  groupVisibleComments,
   type MountainReactionKey,
 } from "@/lib/reactions";
 
@@ -202,16 +203,8 @@ export function WorkInteractions({
     }
   }
 
-  const topLevelComments = comments.filter((c) => c.parentId === null);
-  const repliesByParent = new Map<string, WorkCommentItem[]>();
-  for (const comment of comments) {
-    if (comment.parentId !== null) {
-      const key = String(comment.parentId);
-      const list = repliesByParent.get(key) ?? [];
-      list.push(comment);
-      repliesByParent.set(key, list);
-    }
-  }
+  const { topLevelComments, repliesByParent, visibleCount } =
+    groupVisibleComments(comments);
 
   return (
     <section style={{ marginTop: "2.5rem" }}>
@@ -272,7 +265,7 @@ export function WorkInteractions({
         }}
       >
         <h2 style={{ fontSize: "1.25rem", margin: "0 0 1rem" }}>
-          Обсуждение на годекане ({comments.length})
+          Обсуждение на годекане ({visibleCount})
         </h2>
 
         {isAuthenticated ? (

@@ -55,3 +55,39 @@ export function toggleReactionState(
 export function validateCommentDepth(parentHasParent: boolean): boolean {
   return !parentHasParent;
 }
+
+/**
+ * Groups visible comments into top-level comments and replies, excluding orphaned
+ * replies whose parentId is not present in topLevelComments.
+ */
+export function groupVisibleComments<
+  T extends { id: string | number; parentId: string | number | null },
+>(comments: T[]): {
+  topLevelComments: T[];
+  repliesByParent: Map<string, T[]>;
+  visibleCount: number;
+} {
+  const topLevelComments = comments.filter((c) => c.parentId === null);
+  const topLevelIds = new Set(topLevelComments.map((c) => String(c.id)));
+  const repliesByParent = new Map<string, T[]>();
+  let replyCount = 0;
+
+  for (const comment of comments) {
+    if (comment.parentId !== null) {
+      const key = String(comment.parentId);
+      if (!topLevelIds.has(key)) {
+        continue;
+      }
+      const list = repliesByParent.get(key) ?? [];
+      list.push(comment);
+      repliesByParent.set(key, list);
+      replyCount += 1;
+    }
+  }
+
+  return {
+    topLevelComments,
+    repliesByParent,
+    visibleCount: topLevelComments.length + replyCount,
+  };
+}

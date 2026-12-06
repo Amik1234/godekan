@@ -201,7 +201,7 @@ export async function POST(req: Request, context: RouteContext) {
       const parentWorkId = extractId(
         (parentDoc as unknown as { work?: unknown }).work,
       );
-      if (parentWorkId !== workId) {
+      if (parentWorkId === null || String(parentWorkId) !== String(workId)) {
         return NextResponse.json(
           { error: "Родительский комментарий относится к другому произведению." },
           { status: 400 },
@@ -310,7 +310,8 @@ export async function PATCH(req: Request, context: RouteContext) {
   }
 
   const role = getUserRole(user);
-  const isWorkAuthor = workAuthorId !== null && workAuthorId === user.id;
+  const isWorkAuthor =
+    workAuthorId !== null && String(workAuthorId) === String(user.id);
   if (!role || !canModerateComment(role, isWorkAuthor, "hide")) {
     return NextResponse.json(
       { error: "Недостаточно прав для модерации комментария." },

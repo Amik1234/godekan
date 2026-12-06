@@ -31,6 +31,7 @@ services:
     environment:
       DATABASE_URI: postgresql://${POSTGRES_USER:-godekan}:${POSTGRES_PASSWORD:-godekan}@postgres:5432/${POSTGRES_DB:-godekan}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-change-me-to-a-long-random-secret}
+      PAYLOAD_DB_PUSH: ${PAYLOAD_DB_PUSH:-true}
       NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:3000}
 
 volumes:

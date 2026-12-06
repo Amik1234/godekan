@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   MOUNTAIN_REACTIONS,
+  groupVisibleComments,
   toggleReactionState,
   validateCommentDepth,
 } from "@/lib/reactions";
@@ -28,5 +29,18 @@ describe("mountain reactions and comment depth", () => {
   it("rejects comments deeper than 2 levels", () => {
     expect(validateCommentDepth(false)).toBe(true);
     expect(validateCommentDepth(true)).toBe(false);
+  });
+
+  it("excludes orphaned replies and computes visibleCount accurately", () => {
+    const result = groupVisibleComments([
+      { id: 1, parentId: null },
+      { id: "2", parentId: "1" },
+      { id: 3, parentId: 999 }, // orphaned reply (parent hidden/deleted)
+    ]);
+
+    expect(result.topLevelComments).toHaveLength(1);
+    expect(result.repliesByParent.get("1")).toHaveLength(1);
+    expect(result.repliesByParent.has("999")).toBe(false);
+    expect(result.visibleCount).toBe(2);
   });
 });

@@ -82,7 +82,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
     isAuthenticated = Boolean(user);
     const role = getUserRole(user);
     const isWorkAuthor = Boolean(
-      user && work.author && work.author.id === user.id,
+      user && work.author && String(work.author.id) === String(user.id),
     );
 
     if (role) {
@@ -116,7 +116,8 @@ export default async function WorkPage({ params }: WorkPageProps) {
       const key = record.reactionKey;
       if (isMountainReactionKey(key)) {
         initialCounts[key] += 1;
-        if (user && extractId(record.user) === user.id) {
+        const reactionUserId = extractId(record.user);
+        if (user && reactionUserId !== null && String(reactionUserId) === String(user.id)) {
           userReactionSet.add(key);
         }
       }

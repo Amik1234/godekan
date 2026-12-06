@@ -64,11 +64,13 @@ export function PostFeed({
             return (
               <li
                 key={String(post.id)}
+                id={post.slug}
                 style={{
                   border: "1px solid #dfd6c9",
                   borderRadius: "8px",
                   padding: "1.25rem",
                   backgroundColor: "#fffdf9",
+                  scrollMarginTop: "1rem",
                 }}
               >
                 <div

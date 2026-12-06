@@ -27,33 +27,53 @@ const canReadComments: Access = async ({
     return true;
   }
 
-  if (req.user && req.payload) {
-    try {
-      const authoredWorks = await req.payload.find({
-        collection: "works",
-        where: { author: { equals: req.user.id } },
-        limit: 500,
-        depth: 0,
-        overrideAccess: true,
-      });
-
-      const authoredWorkIds = authoredWorks.docs.map((doc) => doc.id);
-      if (authoredWorkIds.length > 0) {
-        return {
-          or: [
-            { isHidden: { not_equals: true } },
-            { work: { in: authoredWorkIds } },
-          ],
-        };
-      }
-    } catch {
-      // Fallback to public visibility when works lookup fails
-    }
+  if (!req.payload) {
+    return false;
   }
 
-  return {
-    isHidden: { not_equals: true },
-  };
+  try {
+    const [publishedWorks, authoredWorks] = await Promise.all([
+      req.payload.find({
+        collection: "works",
+        where: { status: { equals: "published" } },
+        limit: 1000,
+        depth: 0,
+        overrideAccess: true,
+      }),
+      req.user
+        ? req.payload.find({
+            collection: "works",
+            where: { author: { equals: req.user.id } },
+            limit: 500,
+            depth: 0,
+            overrideAccess: true,
+          })
+        : Promise.resolve({ docs: [] }),
+    ]);
+
+    const publishedWorkIds = publishedWorks.docs.map((doc) => doc.id);
+    const authoredWorkIds = authoredWorks.docs.map((doc) => doc.id);
+
+    const conditions: Where[] = [];
+    if (publishedWorkIds.length > 0) {
+      conditions.push({
+        and: [
+          { isHidden: { not_equals: true } },
+          { work: { in: publishedWorkIds } },
+        ],
+      });
+    }
+    if (authoredWorkIds.length > 0) {
+      conditions.push({ work: { in: authoredWorkIds } });
+    }
+
+    if (conditions.length === 0) {
+      return false;
+    }
+    return conditions.length === 1 ? conditions[0] : { or: conditions };
+  } catch {
+    return false;
+  }
 };
 
 const canUpdateComment: Access = async ({ req, id }): Promise<boolean> => {
@@ -80,7 +100,8 @@ const canUpdateComment: Access = async ({ req, id }): Promise<boolean> => {
         ? extractId((workDoc as { author?: unknown }).author)
         : null;
 
-    const isWorkAuthor = workAuthorId !== null && workAuthorId === req.user.id;
+    const isWorkAuthor =
+      workAuthorId !== null && String(workAuthorId) === String(req.user.id);
     return canModerateComment(role, isWorkAuthor, "hide");
   } catch {
     return false;
@@ -147,7 +168,11 @@ export const Comments: CollectionConfig = {
 
           const workId = extractId(data.work);
           const parentWorkId = extractId(parentDoc.work);
-          if (workId !== null && parentWorkId !== null && workId !== parentWorkId) {
+          if (
+            workId !== null &&
+            parentWorkId !== null &&
+            String(workId) !== String(parentWorkId)
+          ) {
             throw new APIError(
               "Родительский комментарий относится к другому произведению.",
               400,

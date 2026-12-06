@@ -82,6 +82,7 @@ function toWorkItem(doc: Record<string, unknown>): WorkItem {
 export async function listPublishedWorks(filters?: {
   language?: string;
   genre?: string;
+  authorId?: string | number;
 }): Promise<{
   works: WorkItem[];
   unavailable: boolean;
@@ -95,6 +96,9 @@ export async function listPublishedWorks(filters?: {
     }
     if (filters?.genre) {
       conditions.push({ genre: { equals: filters.genre } });
+    }
+    if (filters?.authorId !== undefined) {
+      conditions.push({ author: { equals: filters.authorId } });
     }
 
     const result = await payload.find({

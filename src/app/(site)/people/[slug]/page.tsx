@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GENRE_LABELS } from "@/collections/Works";
 import { ROLE_LABELS } from "@/lib/access/roles";
+import { LANGUAGE_LABELS } from "@/lib/languages";
 import { findPersonBySlug } from "@/lib/people";
+import { listPublishedWorks } from "@/lib/works";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +43,10 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
   if (!person) {
     notFound();
   }
+
+  const { works, unavailable: worksUnavailable } = await listPublishedWorks({
+    authorId: person.id,
+  });
 
   return (
     <main>
@@ -81,9 +88,53 @@ export default async function PersonProfilePage({ params }: PersonPageProps) {
         <h2 style={{ fontSize: "1.35rem", margin: "0 0 0.75rem" }}>
           Публикации
         </h2>
-        <p style={{ margin: 0, color: "#5c5146" }}>
-          Список произведений появится здесь после подключения раздела публикаций.
-        </p>
+        {worksUnavailable ? (
+          <p style={{ margin: 0, color: "#5c5146" }}>
+            Не удалось загрузить список публикаций. Попробуйте обновить страницу позже.
+          </p>
+        ) : works.length === 0 ? (
+          <p style={{ margin: 0, color: "#5c5146" }}>
+            Пока нет опубликованных произведений.
+          </p>
+        ) : (
+          <ul
+            style={{
+              listStyle: "none",
+              padding: 0,
+              margin: 0,
+              display: "grid",
+              gap: "0.75rem",
+            }}
+          >
+            {works.map((work) => (
+              <li
+                key={String(work.id)}
+                style={{
+                  padding: "1rem 1.25rem",
+                  border: "1px solid #dfd6c9",
+                  borderRadius: "8px",
+                  backgroundColor: "#fffdf9",
+                }}
+              >
+                <Link
+                  href={`/works/${work.slug}`}
+                  style={{
+                    fontSize: "1.1rem",
+                    fontWeight: 600,
+                    color: "#2c221a",
+                  }}
+                >
+                  {work.title}
+                </Link>
+                <div style={{ fontSize: "0.88rem", color: "#6b5d50", marginTop: "0.25rem" }}>
+                  <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
+                  {" · "}
+                  <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   );

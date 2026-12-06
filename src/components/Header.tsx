@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/news", label: "Новости" },
   { href: "/poster", label: "Авторам" },
   { href: "/people", label: "Люди" },
+  { href: "/login", label: "Войти" },
 ] as const;
 
 export function Header() {

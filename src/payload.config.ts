@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { ru } from "@payloadcms/translations/languages/ru";
 import { buildConfig } from "payload";
 import { Comments } from "./collections/Comments";
 import { Posts } from "./collections/Posts";
@@ -18,6 +19,9 @@ export default buildConfig({
   },
   collections: [Users, Works, Reactions, Comments, Posts],
   editor: lexicalEditor(),
+  i18n: {
+    supportedLanguages: { ru },
+  },
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
@@ -26,5 +30,6 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || "",
     },
+    push: process.env.PAYLOAD_DB_PUSH === "true",
   }),
 });
