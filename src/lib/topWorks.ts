@@ -30,9 +30,51 @@ function extractRelationId(value: unknown): string | null {
   return null;
 }
 
+async function findAllDocs(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  params: {
+    collection: "works" | "reactions" | "comments";
+    where: Where;
+    limit: number;
+    depth: number;
+    sort?: string;
+  },
+): Promise<Array<Record<string, unknown>>> {
+  const allDocs: Array<Record<string, unknown>> = [];
+  let page = 1;
+
+  while (true) {
+    const result = (await payload.find({
+      collection: params.collection,
+      where: params.where,
+      limit: params.limit,
+      page,
+      sort: params.sort,
+      depth: params.depth,
+      overrideAccess: false,
+    })) as unknown as {
+      docs: Array<Record<string, unknown>>;
+      hasNextPage?: boolean;
+      nextPage?: number | null;
+    };
+
+    for (const doc of result.docs) {
+      allDocs.push(doc);
+    }
+
+    if (!result.hasNextPage || !result.nextPage) {
+      break;
+    }
+    page = result.nextPage;
+  }
+
+  return allDocs;
+}
+
 /**
- * Fetches published works, aggregates reactions and comments, and ranks them
- * using computeTopScore for the requested period and optional language filter.
+ * Fetches all published works matching the optional language filter,
+ * paginates through all matching reactions and visible comments,
+ * and ranks them using computeTopScore for the requested period.
  */
 export async function listTopWorks(options: {
   period: TopPeriod;
@@ -48,30 +90,28 @@ export async function listTopWorks(options: {
       conditions.push({ language: { equals: options.language } });
     }
 
-    const worksResult = await payload.find({
+    const worksDocs = await findAllDocs(payload, {
       collection: "works",
       where: conditions.length === 1 ? conditions[0] : { and: conditions },
       limit: 100,
       sort: "-createdAt",
       depth: 1,
-      overrideAccess: false,
     });
 
-    if (worksResult.docs.length === 0) {
+    if (worksDocs.length === 0) {
       return { items: [], unavailable: false };
     }
 
-    const workIds = worksResult.docs.map((doc) => doc.id);
+    const workIds = worksDocs.map((doc) => doc.id as string | number);
 
-    const [reactionsResult, commentsResult] = await Promise.all([
-      payload.find({
+    const [reactionDocs, commentDocs] = await Promise.all([
+      findAllDocs(payload, {
         collection: "reactions",
         where: { work: { in: workIds } },
-        limit: 1000,
+        limit: 500,
         depth: 0,
-        overrideAccess: false,
       }),
-      payload.find({
+      findAllDocs(payload, {
         collection: "comments",
         where: {
           and: [
@@ -79,35 +119,29 @@ export async function listTopWorks(options: {
             { isHidden: { not_equals: true } },
           ],
         },
-        limit: 1000,
+        limit: 500,
         depth: 0,
-        overrideAccess: false,
       }),
     ]);
 
     const reactionCounts = new Map<string, number>();
-    for (const reaction of reactionsResult.docs) {
-      const workId = extractRelationId(
-        (reaction as unknown as { work?: unknown }).work,
-      );
+    for (const reaction of reactionDocs) {
+      const workId = extractRelationId(reaction.work);
       if (workId) {
         reactionCounts.set(workId, (reactionCounts.get(workId) ?? 0) + 1);
       }
     }
 
     const commentCounts = new Map<string, number>();
-    for (const comment of commentsResult.docs) {
-      const workId = extractRelationId(
-        (comment as unknown as { work?: unknown }).work,
-      );
+    for (const comment of commentDocs) {
+      const workId = extractRelationId(comment.work);
       if (workId) {
         commentCounts.set(workId, (commentCounts.get(workId) ?? 0) + 1);
       }
     }
 
     const nowMs = Date.now();
-    const ranked: TopWorkItem[] = worksResult.docs.map((doc) => {
-      const record = doc as unknown as Record<string, unknown>;
+    const ranked: TopWorkItem[] = worksDocs.map((record) => {
       const idStr = String(record.id);
       const reactionsCount = reactionCounts.get(idStr) ?? 0;
       const commentsCount = commentCounts.get(idStr) ?? 0;
