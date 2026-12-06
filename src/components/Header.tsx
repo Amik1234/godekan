@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { OrnamentDivider } from "@/components/OrnamentDivider";
 
 interface NavChild {
   href: string;
@@ -280,6 +281,9 @@ export function Header({
             </Link>
           )}
         </nav>
+      </div>
+      <div className="godekan-header-ornament">
+        <OrnamentDivider />
       </div>
     </header>
   );
