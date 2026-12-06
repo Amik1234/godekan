@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { canModerateComment, getUserRole } from "@/lib/access/roles";
 import { validateCommentDepth } from "@/lib/reactions";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -122,6 +123,23 @@ export async function POST(req: Request, context: RouteContext) {
     return NextResponse.json(
       { error: "Войдите, чтобы оставить комментарий." },
       { status: 401 },
+    );
+  }
+
+  const rate = checkRateLimit(
+    `comments:${user.id}:${getClientIp(req)}`,
+    15,
+    60_000,
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Слишком много комментариев. Повторите через ${rate.retryAfterSeconds} сек.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      },
     );
   }
 

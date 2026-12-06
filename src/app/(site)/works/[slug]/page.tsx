@@ -18,10 +18,43 @@ import {
 } from "@/lib/reactions";
 import { findPublishedWorkBySlug } from "@/lib/works";
 
+import type { Metadata } from "next";
+
 export const dynamic = "force-dynamic";
 
 interface WorkPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: WorkPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const { work } = await findPublishedWorkBySlug(slug);
+
+  if (!work) {
+    return {
+      title: "Произведение | Бумажный годекан",
+    };
+  }
+
+  const description = [
+    LANGUAGE_LABELS[work.language] ?? work.language,
+    GENRE_LABELS[work.genre] ?? work.genre,
+    work.author?.name,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return {
+    title: `${work.title} | Бумажный годекан`,
+    description,
+    openGraph: {
+      title: work.title,
+      description,
+      type: "article",
+    },
+  };
 }
 
 function extractId(value: unknown): string | number | null {

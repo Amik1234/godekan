@@ -641,6 +641,42 @@ export function AuthorCabinet({
 
       {tab === "moderation" && user.canModerate && (
         <section className="godekan-card">
+          <div
+            style={{
+              marginBottom: "1.25rem",
+              paddingBottom: "1rem",
+              borderBottom: "1px solid var(--border-stone)",
+            }}
+          >
+            <h2 style={{ marginBottom: "0.5rem" }}>Инструменты редакции</h2>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              <a
+                href="/admin/collections/journal-issues/create"
+                className="godekan-btn"
+              >
+                Создать выпуск журнала
+              </a>
+              <a
+                href="/admin/collections/contests/create"
+                className="godekan-btn"
+              >
+                Создать конкурс
+              </a>
+              <a
+                href="/admin/collections/nominations/create"
+                className="godekan-btn"
+              >
+                Добавить номинацию
+              </a>
+              <a
+                href="/admin/collections/posts/create"
+                className="godekan-btn"
+              >
+                Опубликовать новость
+              </a>
+            </div>
+          </div>
+
           <h2 style={{ marginBottom: "0.75rem" }}>Произведения на проверке</h2>
           {pendingWorks.length === 0 ? (
             <p className="godekan-muted">Очередь проверки пуста.</p>

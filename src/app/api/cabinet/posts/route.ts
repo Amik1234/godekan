@@ -4,12 +4,31 @@ import { getPayload } from "payload";
 import { canPublishWork, getUserRole } from "@/lib/access/roles";
 import { slugifyTitle } from "@/lib/validation/workRules";
 
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
+
 export async function POST(request: Request) {
   try {
     const payload = await getPayload({ config });
     const { user } = await payload.auth({ headers: request.headers });
     if (!user) {
       return NextResponse.json({ error: "Требуется авторизация." }, { status: 401 });
+    }
+
+    const rate = checkRateLimit(
+      `cabinet-posts:${user.id}:${getClientIp(request)}`,
+      10,
+      60_000,
+    );
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Слишком много запросов. Повторите через ${rate.retryAfterSeconds} сек.`,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
     }
     const role = getUserRole(user);
     if (!role || !canPublishWork(role)) {

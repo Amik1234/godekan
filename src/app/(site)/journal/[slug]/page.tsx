@@ -2,7 +2,37 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedIssueBySlug } from "@/lib/journal/queries";
 
+import type { Metadata } from "next";
+
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await props.params;
+  const { issue } = await getPublishedIssueBySlug(slug);
+
+  if (!issue) {
+    return {
+      title: "Выпуск журнала | Бумажный годекан",
+    };
+  }
+
+  const fullTitle = `Выпуск №${issue.issueNumber}: ${issue.title}`;
+  const description =
+    issue.editorialNote ||
+    `Литературный альманах «Бумажный годекан», выпуск №${issue.issueNumber}.`;
+
+  return {
+    title: `${fullTitle} | Бумажный годекан`,
+    description,
+    openGraph: {
+      title: fullTitle,
+      description,
+      type: "article",
+    },
+  };
+}
 
 export default async function JournalIssueDetailPage(props: {
   params: Promise<{ slug: string }>;

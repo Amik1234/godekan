@@ -6,10 +6,41 @@ import { LANGUAGE_LABELS } from "@/lib/languages";
 import { findPersonBySlug } from "@/lib/people";
 import { listPublishedWorks } from "@/lib/works";
 
+import type { Metadata } from "next";
+
 export const dynamic = "force-dynamic";
 
 interface PersonPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PersonPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const { person } = await findPersonBySlug(slug);
+
+  if (!person) {
+    return {
+      title: "Участник | Бумажный годекан",
+    };
+  }
+
+  const description = person.bio
+    ? person.bio.slice(0, 160).trim()
+    : [person.rankTitle, person.aulOrigin ? `Аул: ${person.aulOrigin}` : null]
+        .filter(Boolean)
+        .join(" · ");
+
+  return {
+    title: `${person.name} | Бумажный годекан`,
+    description,
+    openGraph: {
+      title: person.name,
+      description,
+      type: "profile",
+    },
+  };
 }
 
 export default async function PersonProfilePage({ params }: PersonPageProps) {

@@ -17,6 +17,8 @@ function getErrorStatus(error: unknown): number {
   return 500;
 }
 
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
+
 export async function POST(request: Request) {
   try {
     const payload = await getPayload({ config });
@@ -25,6 +27,23 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Войдите в аккаунт, чтобы публиковать произведения." },
         { status: 401 },
+      );
+    }
+
+    const rate = checkRateLimit(
+      `cabinet-works:${user.id}:${getClientIp(request)}`,
+      10,
+      60_000,
+    );
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Слишком много запросов. Повторите через ${rate.retryAfterSeconds} сек.`,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
       );
     }
 

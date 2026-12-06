@@ -7,6 +7,7 @@ import {
   toggleReactionState,
   type MountainReactionKey,
 } from "@/lib/reactions";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -21,6 +22,23 @@ export async function POST(req: Request, context: RouteContext) {
     return NextResponse.json(
       { error: "Войдите, чтобы оставить реакцию." },
       { status: 401 },
+    );
+  }
+
+  const rate = checkRateLimit(
+    `react:${user.id}:${getClientIp(req)}`,
+    30,
+    60_000,
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Слишком много запросов. Повторите через ${rate.retryAfterSeconds} сек.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      },
     );
   }
 

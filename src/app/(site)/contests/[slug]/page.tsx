@@ -6,10 +6,39 @@ import { ContestBoard } from "@/components/ContestBoard";
 import { canPublishWork, getUserRole, isModeratorOrAdmin } from "@/lib/access/roles";
 import { getContestDetailBySlug } from "@/lib/contests/queries";
 
+import type { Metadata } from "next";
+
 export const dynamic = "force-dynamic";
 
 interface ContestDetailPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: ContestDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const { contest } = await getContestDetailBySlug(slug);
+
+  if (!contest) {
+    return {
+      title: "Конкурс | Бумажный годекан",
+    };
+  }
+
+  const description = contest.description
+    ? contest.description.slice(0, 160).trim()
+    : `Литературный конкурс «${contest.title}» в Бумажном годекане.`;
+
+  return {
+    title: `${contest.title} | Бумажный годекан`,
+    description,
+    openGraph: {
+      title: contest.title,
+      description,
+      type: "article",
+    },
+  };
 }
 
 export default async function ContestDetailPage({ params }: ContestDetailPageProps) {
