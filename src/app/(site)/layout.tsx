@@ -21,6 +21,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SERVER_URL || "https://godekandag.ru",
+  ),
   title: "Бумажный годекан",
   description:
     "Живое слово гор. Литературный круг и альманах на языках Дагестана и русском языке",

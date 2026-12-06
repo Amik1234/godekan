@@ -56,7 +56,24 @@ export async function generateMetadata({
     openGraph: {
       title: work.title,
       description,
+      url: `/works/${work.slug}`,
+      siteName: "Бумажный годекан",
       type: "article",
+      ...(work.coverUrl
+        ? {
+            images: [
+              {
+                url: work.coverUrl,
+                alt: work.title,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: work.coverUrl ? "summary_large_image" : "summary",
+      title: work.title,
+      description,
       ...(work.coverUrl ? { images: [work.coverUrl] } : {}),
     },
   };
