@@ -19,10 +19,36 @@ function extractId(value: unknown): string | number | null {
   return null;
 }
 
-const canReadComments: Access = ({ req }): boolean | Where => {
+const canReadComments: Access = async ({
+  req,
+}): Promise<boolean | Where> => {
   const role = getUserRole(req.user);
   if (isModeratorOrAdmin(role)) {
     return true;
+  }
+
+  if (req.user && req.payload) {
+    try {
+      const authoredWorks = await req.payload.find({
+        collection: "works",
+        where: { author: { equals: req.user.id } },
+        limit: 500,
+        depth: 0,
+        overrideAccess: true,
+      });
+
+      const authoredWorkIds = authoredWorks.docs.map((doc) => doc.id);
+      if (authoredWorkIds.length > 0) {
+        return {
+          or: [
+            { isHidden: { not_equals: true } },
+            { work: { in: authoredWorkIds } },
+          ],
+        };
+      }
+    } catch {
+      // Fallback to public visibility when works lookup fails
+    }
   }
 
   return {
@@ -130,6 +156,17 @@ export const Comments: CollectionConfig = {
         }
 
         return data;
+      },
+    ],
+    beforeDelete: [
+      async ({ id, req }) => {
+        if (!req.payload || !id) return;
+        await req.payload.delete({
+          collection: "comments",
+          where: { parent: { equals: id } },
+          req,
+          overrideAccess: true,
+        });
       },
     ],
   },

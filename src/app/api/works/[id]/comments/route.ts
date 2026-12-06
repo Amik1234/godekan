@@ -290,6 +290,7 @@ export async function PATCH(req: Request, context: RouteContext) {
     );
   }
 
+  let workId: string | number;
   let workAuthorId: string | number | null = null;
   try {
     const work = await payload.findByID({
@@ -299,6 +300,7 @@ export async function PATCH(req: Request, context: RouteContext) {
       overrideAccess: false,
       user,
     });
+    workId = work.id;
     workAuthorId = extractId((work as unknown as { author?: unknown }).author);
   } catch {
     return NextResponse.json(
@@ -313,6 +315,30 @@ export async function PATCH(req: Request, context: RouteContext) {
     return NextResponse.json(
       { error: "Недостаточно прав для модерации комментария." },
       { status: 403 },
+    );
+  }
+
+  try {
+    const targetComment = await payload.findByID({
+      collection: "comments",
+      id: commentId,
+      depth: 0,
+      overrideAccess: false,
+      user,
+    });
+    const commentWorkId = extractId(
+      (targetComment as unknown as { work?: unknown }).work,
+    );
+    if (commentWorkId === null || String(commentWorkId) !== String(workId)) {
+      return NextResponse.json(
+        { error: "Комментарий не принадлежит этому произведению." },
+        { status: 404 },
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Комментарий не найден." },
+      { status: 404 },
     );
   }
 
@@ -332,7 +358,7 @@ export async function PATCH(req: Request, context: RouteContext) {
 }
 
 export async function DELETE(req: Request, context: RouteContext) {
-  await context.params;
+  const { id } = await context.params;
   const payload = await getPayload({ config: configPromise });
   const { user } = await payload.auth({ headers: req.headers });
 
@@ -366,6 +392,47 @@ export async function DELETE(req: Request, context: RouteContext) {
     return NextResponse.json(
       { error: "Не указан комментарий для удаления." },
       { status: 400 },
+    );
+  }
+
+  let workId: string | number;
+  try {
+    const work = await payload.findByID({
+      collection: "works",
+      id,
+      depth: 0,
+      overrideAccess: false,
+      user,
+    });
+    workId = work.id;
+  } catch {
+    return NextResponse.json(
+      { error: "Произведение не найдено." },
+      { status: 404 },
+    );
+  }
+
+  try {
+    const targetComment = await payload.findByID({
+      collection: "comments",
+      id: commentId,
+      depth: 0,
+      overrideAccess: false,
+      user,
+    });
+    const commentWorkId = extractId(
+      (targetComment as unknown as { work?: unknown }).work,
+    );
+    if (commentWorkId === null || String(commentWorkId) !== String(workId)) {
+      return NextResponse.json(
+        { error: "Комментарий не принадлежит этому произведению." },
+        { status: 404 },
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Комментарий не найден." },
+      { status: 404 },
     );
   }
 
