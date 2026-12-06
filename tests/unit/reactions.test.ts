@@ -7,8 +7,8 @@ import {
 } from "@/lib/reactions";
 
 describe("mountain reactions and comment depth", () => {
-  it("exposes exact 6 mountain reactions", () => {
-    expect(MOUNTAIN_REACTIONS).toHaveLength(6);
+  it("exposes exact 11 mountain reactions", () => {
+    expect(MOUNTAIN_REACTIONS).toHaveLength(11);
     expect(MOUNTAIN_REACTIONS.map((r) => r.key)).toEqual([
       "mudro",
       "ognenno",
@@ -16,6 +16,11 @@ describe("mountain reactions and comment depth", () => {
       "metko",
       "dukh-gor",
       "v-kopilku",
+      "banka-meda",
+      "kurdyuk",
+      "kinzhal",
+      "sedlo",
+      "chuvyaki",
     ]);
   });
 

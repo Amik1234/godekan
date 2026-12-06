@@ -196,7 +196,18 @@ export interface Reaction {
   id: number;
   work: number | Work;
   user: number | User;
-  reactionKey: 'mudro' | 'ognenno' | 'tronulo' | 'metko' | 'dukh-gor' | 'v-kopilku';
+  reactionKey:
+    | 'mudro'
+    | 'ognenno'
+    | 'tronulo'
+    | 'metko'
+    | 'dukh-gor'
+    | 'v-kopilku'
+    | 'banka-meda'
+    | 'kurdyuk'
+    | 'kinzhal'
+    | 'sedlo'
+    | 'chuvyaki';
   updatedAt: string;
   createdAt: string;
 }

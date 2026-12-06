@@ -2,9 +2,14 @@ export const MOUNTAIN_REACTIONS = [
   { key: "mudro", label: "Мудро", emoji: "📜" },
   { key: "ognenno", label: "Огненно", emoji: "🔥" },
   { key: "tronulo", label: "Тронуло сердце", emoji: "❤️" },
-  { key: "metko", label: "Метко", emoji: "🗡️" },
+  { key: "metko", label: "Метко", emoji: "🎯" },
   { key: "dukh-gor", label: "Дух гор", emoji: "🏔️" },
   { key: "v-kopilku", label: "В копилку аула", emoji: "🏺" },
+  { key: "banka-meda", label: "Банка мёда", emoji: "🍯" },
+  { key: "kurdyuk", label: "Курдюк", emoji: "🥩" },
+  { key: "kinzhal", label: "Кинжал", emoji: "🗡️" },
+  { key: "sedlo", label: "Седло", emoji: "🐎" },
+  { key: "chuvyaki", label: "Чувяки", emoji: "🥾" },
 ] as const;
 
 export type MountainReactionKey = (typeof MOUNTAIN_REACTIONS)[number]["key"];
