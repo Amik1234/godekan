@@ -1,7 +1,20 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getPayload } from "payload";
+import configPromise from "@payload-config";
 import { GENRE_LABELS } from "@/collections/Works";
+import {
+  WorkInteractions,
+  type WorkCommentItem,
+} from "@/components/WorkInteractions";
+import { canModerateComment, getUserRole } from "@/lib/access/roles";
 import { LANGUAGE_LABELS } from "@/lib/languages";
+import {
+  MOUNTAIN_REACTIONS,
+  isMountainReactionKey,
+  type MountainReactionKey,
+} from "@/lib/reactions";
 import { findPublishedWorkBySlug } from "@/lib/works";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +23,16 @@ interface WorkPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default async function WorkDetailPage({ params }: WorkPageProps) {
+function extractId(value: unknown): string | number | null {
+  if (typeof value === "string" || typeof value === "number") return value;
+  if (value && typeof value === "object" && "id" in value) {
+    const id = (value as { id?: unknown }).id;
+    if (typeof id === "string" || typeof id === "number") return id;
+  }
+  return null;
+}
+
+export default async function WorkPage({ params }: WorkPageProps) {
   const { slug } = await params;
   const { work, unavailable } = await findPublishedWorkBySlug(slug);
 
@@ -42,9 +64,101 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
     notFound();
   }
 
+  const initialCounts = Object.fromEntries(
+    MOUNTAIN_REACTIONS.map((reaction) => [reaction.key, 0]),
+  ) as Record<MountainReactionKey, number>;
+  let initialUserReactions: MountainReactionKey[] = [];
+  let initialComments: WorkCommentItem[] = [];
+  let isAuthenticated = false;
+  let canHideComments = false;
+  let canDeleteComments = false;
+
+  try {
+    const payload = await getPayload({ config: configPromise });
+    const reqHeaders = await headers();
+    const { user } = await payload.auth({ headers: reqHeaders });
+
+    isAuthenticated = Boolean(user);
+    const role = getUserRole(user);
+    const isWorkAuthor = Boolean(
+      user && work.author && work.author.id === user.id,
+    );
+
+    if (role) {
+      canHideComments = canModerateComment(role, isWorkAuthor, "hide");
+      canDeleteComments = canModerateComment(role, isWorkAuthor, "delete");
+    }
+
+    const [reactionsResult, commentsResult] = await Promise.all([
+      payload.find({
+        collection: "reactions",
+        where: { work: { equals: work.id } },
+        limit: 1000,
+        depth: 0,
+        overrideAccess: false,
+        user: user ?? undefined,
+      }),
+      payload.find({
+        collection: "comments",
+        where: { work: { equals: work.id } },
+        sort: "createdAt",
+        limit: 200,
+        depth: 1,
+        overrideAccess: false,
+        user: user ?? undefined,
+      }),
+    ]);
+
+    const userReactionSet = new Set<MountainReactionKey>();
+    for (const doc of reactionsResult.docs) {
+      const record = doc as unknown as Record<string, unknown>;
+      const key = record.reactionKey;
+      if (isMountainReactionKey(key)) {
+        initialCounts[key] += 1;
+        if (user && extractId(record.user) === user.id) {
+          userReactionSet.add(key);
+        }
+      }
+    }
+    initialUserReactions = Array.from(userReactionSet);
+
+    initialComments = commentsResult.docs.map((doc) => {
+      const record = doc as unknown as Record<string, unknown>;
+      const authorVal = record.author;
+      const authorObj =
+        authorVal && typeof authorVal === "object"
+          ? (authorVal as Record<string, unknown>)
+          : null;
+
+      return {
+        id: record.id as string | number,
+        body: typeof record.body === "string" ? record.body : "",
+        parentId: extractId(record.parent),
+        isHidden: Boolean(record.isHidden),
+        createdAt:
+          typeof record.createdAt === "string"
+            ? record.createdAt
+            : new Date().toISOString(),
+        author: {
+          id: authorObj ? extractId(authorObj) : extractId(authorVal),
+          name:
+            authorObj && typeof authorObj.name === "string"
+              ? authorObj.name
+              : "Участник годекана",
+          slug:
+            authorObj && typeof authorObj.slug === "string"
+              ? authorObj.slug
+              : null,
+        },
+      };
+    });
+  } catch (error) {
+    console.error("[works/slug] Failed to load interactions:", error);
+  }
+
   return (
     <main>
-      <p style={{ marginBottom: "1.5rem" }}>
+      <p style={{ marginBottom: "1.25rem" }}>
         <Link href="/works" style={{ color: "#5c5146" }}>
           ← Ко всем публикациям
         </Link>
@@ -58,59 +172,68 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
           backgroundColor: "#fffdf9",
         }}
       >
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-          {work.title}
-        </h1>
-        <p style={{ margin: "0 0 1.25rem", color: "#6b5d50" }}>
-          <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
-          {" · "}
-          <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>
-          {work.author && (
-            <>
-              {" · "}
-              {work.author.slug ? (
+        <header style={{ marginBottom: "1.5rem" }}>
+          <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
+            {work.title}
+          </h1>
+          <div style={{ fontSize: "0.95rem", color: "#6b5d50" }}>
+            <span>{LANGUAGE_LABELS[work.language] ?? work.language}</span>
+            {" · "}
+            <span>{GENRE_LABELS[work.genre] ?? work.genre}</span>
+            {work.author && (
+              <>
+                {" · "}
+                {work.author.slug ? (
+                  <Link
+                    href={`/people/${work.author.slug}`}
+                    style={{ color: "#5c5146" }}
+                  >
+                    {work.author.name}
+                  </Link>
+                ) : (
+                  <span>{work.author.name}</span>
+                )}
+              </>
+            )}
+          </div>
+          {work.originalWork && (
+            <p style={{ margin: "0.5rem 0 0", fontSize: "0.9rem", color: "#5c5146" }}>
+              Перевод произведения:{" "}
+              {work.originalWork.slug ? (
                 <Link
-                  href={`/people/${work.author.slug}`}
-                  style={{ color: "#5c5146" }}
+                  href={`/works/${work.originalWork.slug}`}
+                  style={{ color: "#2c221a" }}
                 >
-                  {work.author.name}
+                  {work.originalWork.title}
                 </Link>
               ) : (
-                <span>{work.author.name}</span>
+                <span>{work.originalWork.title}</span>
               )}
-            </>
+            </p>
           )}
-        </p>
+        </header>
 
-        {work.originalWork && (
-          <p
-            style={{
-              margin: "0 0 1.25rem",
-              padding: "0.65rem 0.9rem",
-              borderLeft: "3px solid #dfd6c9",
-              backgroundColor: "#faf7f2",
-              fontSize: "0.95rem",
-              color: "#5c5146",
-            }}
-          >
-            Перевод произведения:{" "}
-            {work.originalWork.slug ? (
-              <Link
-                href={`/works/${work.originalWork.slug}`}
-                style={{ color: "#2c221a" }}
-              >
-                {work.originalWork.title}
-              </Link>
-            ) : (
-              <span>{work.originalWork.title}</span>
-            )}
-          </p>
-        )}
-
-        <div style={{ whiteSpace: "pre-line", fontSize: "1.05rem" }}>
+        <div
+          style={{
+            whiteSpace: "pre-wrap",
+            fontSize: "1.08rem",
+            lineHeight: 1.75,
+            color: "#1f1a16",
+          }}
+        >
           {work.body}
         </div>
       </article>
+
+      <WorkInteractions
+        workId={work.id}
+        initialCounts={initialCounts}
+        initialUserReactions={initialUserReactions}
+        initialComments={initialComments}
+        isAuthenticated={isAuthenticated}
+        canHideComments={canHideComments}
+        canDeleteComments={canDeleteComments}
+      />
     </main>
   );
 }

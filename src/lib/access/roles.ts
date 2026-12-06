@@ -18,6 +18,31 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 /**
+ * Extracts a typed UserRole from a Payload user object, or null if invalid/absent.
+ */
+export function getUserRole(user: unknown): UserRole | null {
+  if (user && typeof user === "object" && "role" in user) {
+    const role = (user as { role?: unknown }).role;
+    if (
+      role === "reader" ||
+      role === "author" ||
+      role === "moderator" ||
+      role === "admin"
+    ) {
+      return role;
+    }
+  }
+  return null;
+}
+
+/**
+ * Checks whether a role has moderator or administrator privileges.
+ */
+export function isModeratorOrAdmin(role: UserRole | null): boolean {
+  return role === "moderator" || role === "admin";
+}
+
+/**
  * Checks whether a user with the given role is allowed to publish works.
  */
 export function canPublishWork(userRole: UserRole): boolean {
