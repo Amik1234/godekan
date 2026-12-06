@@ -4,6 +4,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import { Comments } from "./collections/Comments";
+import { Posts } from "./collections/Posts";
 import { Reactions } from "./collections/Reactions";
 import { Users } from "./collections/Users";
 import { Works } from "./collections/Works";
@@ -15,7 +16,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
   },
-  collections: [Users, Works, Reactions, Comments],
+  collections: [Users, Works, Reactions, Comments, Posts],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
