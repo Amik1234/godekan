@@ -12,6 +12,7 @@ import { Duels } from "./collections/Duels";
 import { DuelVotes } from "./collections/DuelVotes";
 import { Posts } from "./collections/Posts";
 import { Reactions } from "./collections/Reactions";
+import { Tournaments } from "./collections/Tournaments";
 import { Users } from "./collections/Users";
 import { Works } from "./collections/Works";
 import { migrations } from "./migrations";
@@ -34,6 +35,7 @@ export default buildConfig({
     ContestVotes,
     Duels,
     DuelVotes,
+    Tournaments,
   ],
   editor: lexicalEditor(),
   i18n: {
