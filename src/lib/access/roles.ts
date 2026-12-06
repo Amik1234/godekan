@@ -17,6 +17,15 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   admin: "Администратор",
 };
 
+export const SUPER_ADMIN_EMAIL = "amir-mevlutov@mail.ru";
+
+export function isSuperAdminEmail(email: unknown): boolean {
+  return (
+    typeof email === "string" &&
+    email.trim().toLowerCase() === SUPER_ADMIN_EMAIL
+  );
+}
+
 /**
  * Extracts a typed UserRole from a Payload user object, or null if invalid/absent.
  */

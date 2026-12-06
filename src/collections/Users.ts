@@ -4,6 +4,7 @@ import {
   ROLE_LABELS,
   getUserRole,
   isModeratorOrAdmin,
+  isSuperAdminEmail,
   type UserRole,
 } from "../lib/access/roles";
 
@@ -12,7 +13,9 @@ function isAdminRole(user: unknown): boolean {
     user &&
       typeof user === "object" &&
       "role" in user &&
-      (user as { role?: unknown }).role === "admin",
+      (user as { role?: unknown }).role === "admin" &&
+      "email" in user &&
+      isSuperAdminEmail((user as { email?: unknown }).email),
   );
 }
 
@@ -30,7 +33,22 @@ export const Users: CollectionConfig = {
     beforeValidate: [
       ({ data, operation, originalDoc, req }) => {
         if (!data) return data;
+        const targetEmail =
+          typeof data.email === "string"
+            ? data.email
+            : originalDoc && typeof originalDoc.email === "string"
+              ? originalDoc.email
+              : undefined;
+
+        if (isSuperAdminEmail(targetEmail)) {
+          data.role = "admin";
+          return data;
+        }
+
         if (isAdminRole(req.user)) {
+          if (data.role === "admin") {
+            data.role = "moderator";
+          }
           return data;
         }
         if (operation === "create") {
@@ -40,8 +58,11 @@ export const Users: CollectionConfig = {
             originalDoc && typeof originalDoc.role === "string"
               ? originalDoc.role
               : "reader";
+          const safePrevRole = prevRole === "admin" ? "moderator" : prevRole;
           data.role =
-            prevRole === "reader" && data.role === "author" ? "author" : prevRole;
+            safePrevRole === "reader" && data.role === "author"
+              ? "author"
+              : safePrevRole;
         }
         return data;
       },
