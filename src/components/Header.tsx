@@ -7,6 +7,7 @@ import { useState } from "react";
 const NAV_ITEMS = [
   { href: "/", label: "Главная" },
   { href: "/works", label: "Произведения" },
+  { href: "/search", label: "Поиск" },
   { href: "/journal", label: "Журнал" },
   { href: "/top", label: "ТОП" },
   { href: "/contests", label: "Конкурсы" },
