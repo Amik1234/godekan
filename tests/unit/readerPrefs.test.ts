@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { clampReaderFontSize } from "@/lib/readerPrefs";
+import { clampReaderFontSize, parseWorkChapters } from "@/lib/readerPrefs";
 
 describe("reader preferences", () => {
   it("clamps reader font size between 16 and 24 px", () => {
@@ -13,5 +13,29 @@ describe("reader preferences", () => {
   it("handles non-finite values safely by returning default size", () => {
     expect(clampReaderFontSize(Number.NaN)).toBe(18);
     expect(clampReaderFontSize(Number.POSITIVE_INFINITY)).toBe(18);
+  });
+
+  it("parses chapters from markdown headings and Russian chapter markers", () => {
+    const text = [
+      "Вступительный абзац.",
+      "",
+      "Глава 1. Утро в горах",
+      "Солнце встало над аулом.",
+      "",
+      "## Глава 2. Разговор на годекане",
+      "Старейшины собрались у очага.",
+    ].join("\n");
+
+    const chapters = parseWorkChapters(text);
+    expect(chapters).toHaveLength(3);
+    expect(chapters[0]).toMatchObject({ id: "chapter-1", title: "Начало", content: "Вступительный абзац." });
+    expect(chapters[1]).toMatchObject({ id: "chapter-2", title: "Глава 1. Утро в горах", content: "Солнце встало над аулом." });
+    expect(chapters[2]).toMatchObject({ id: "chapter-3", title: "Глава 2. Разговор на годекане", content: "Старейшины собрались у очага." });
+  });
+
+  it("returns single chapter when text has no chapter headings", () => {
+    const chapters = parseWorkChapters("Обычный короткий рассказ без глав.");
+    expect(chapters).toHaveLength(1);
+    expect(chapters[0].content).toBe("Обычный короткий рассказ без глав.");
   });
 });
