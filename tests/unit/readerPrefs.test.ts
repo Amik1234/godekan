@@ -38,4 +38,21 @@ describe("reader preferences", () => {
     expect(chapters).toHaveLength(1);
     expect(chapters[0].content).toBe("Обычный короткий рассказ без глав.");
   });
+
+  it("parses standalone Roman numeral chapter lines without splitting English 'I' sentences", () => {
+    const text = [
+      "I.",
+      "Первый день пути.",
+      "",
+      "II",
+      "Второй день пути.",
+      "",
+      "I went home and rested.",
+    ].join("\n");
+
+    const chapters = parseWorkChapters(text);
+    expect(chapters).toHaveLength(2);
+    expect(chapters[0]).toMatchObject({ id: "chapter-1", title: "I." });
+    expect(chapters[1].content).toContain("I went home and rested.");
+  });
 });

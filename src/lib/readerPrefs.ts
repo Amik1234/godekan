@@ -28,7 +28,20 @@ export function clampReaderFontSize(sizePx: number): number {
 }
 
 const CHAPTER_MARKER_RE =
-  /^(?:#{1,3}\s+(.+)|((?:Глава|Часть|Пролог|Эпилог|Раздел|Песнь)(?:$|\s|[:.\-–]).*))$/i;
+  /^(?:#{1,3}\s+(.+)|((?:Глава|Часть|Пролог|Эпилог|Раздел|Песнь)(?:$|\s|[:.\-–]).*)|([IVXLCDM]{1,6}[.)]?))$/i;
+
+function isChapterHeading(trimmedLine: string): string | null {
+  const match = trimmedLine.match(CHAPTER_MARKER_RE);
+  if (!match) return null;
+  if (match[3]) {
+    // Roman numeral marker is case-sensitive uppercase to avoid matching lowercase words.
+    if (!/^[IVXLCDM]{1,6}[.)]?$/.test(trimmedLine)) {
+      return null;
+    }
+    return trimmedLine;
+  }
+  return (match[1] ?? match[2] ?? trimmedLine).trim();
+}
 
 /**
  * Splits a work body into chapters when markdown headings or Russian chapter markers are present.
@@ -40,12 +53,11 @@ export function parseWorkChapters(body: string): ReaderChapter[] {
 
   for (const line of lines) {
     const trimmed = line.trim();
-    const match = trimmed.match(CHAPTER_MARKER_RE);
-    if (match) {
+    const heading = isChapterHeading(trimmed);
+    if (heading) {
       if (current.title !== null || current.lines.some((l) => l.trim().length > 0)) {
         sections.push(current);
       }
-      const heading = (match[1] ?? match[2] ?? trimmed).trim();
       current = { title: heading, lines: [] };
     } else {
       current.lines.push(line);

@@ -377,6 +377,9 @@ export function AuthorCabinet({
                 placeholder="Напишите текст произведения..."
                 style={{ padding: "0.65rem", borderRadius: "6px", border: "1px solid var(--border-stone)", fontFamily: "var(--font-serif)" }}
               />
+              <span className="godekan-muted" style={{ fontSize: "0.85rem" }}>
+                Подсказка для глав: начинайте каждую главу с новой строки словами «Глава 1», «Часть 1», «Пролог», «# Название» или римскими цифрами («I», «II», «III») – читалка сама построит оглавление.
+              </span>
             </label>
 
             <div style={{ display: "flex", gap: "0.6rem" }}>
