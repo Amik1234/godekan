@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   canCastContestVote,
+  hasAuthorFilter,
   maskBlindEntry,
   computeContestStandings,
 } from "@/lib/contests/rules";
@@ -40,5 +41,17 @@ describe("blind contest rules", () => {
     expect(standings[0]).toEqual({ entryId: "e1", title: "А", avgScore: 9, voteCount: 2 });
     expect(standings[1]).toEqual({ entryId: "e2", title: "Б", avgScore: 7, voteCount: 1 });
     expect(standings[2]).toEqual({ entryId: "e3", title: "В", avgScore: 0, voteCount: 0 });
+  });
+
+  it("detects author filters recursively in where queries", () => {
+    expect(hasAuthorFilter({ author: { equals: "u1" } })).toBe(true);
+    expect(hasAuthorFilter({ "author.id": { equals: "u1" } })).toBe(true);
+    expect(
+      hasAuthorFilter({
+        and: [{ contest: { equals: "c1" } }, { or: [{ author: { equals: "u1" } }] }],
+      }),
+    ).toBe(true);
+    expect(hasAuthorFilter({ contest: { equals: "c1" } })).toBe(false);
+    expect(hasAuthorFilter(undefined)).toBe(false);
   });
 });

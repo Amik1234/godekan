@@ -2,6 +2,7 @@ import { APIError, type Access, type CollectionConfig, type Where } from "payloa
 import { canPublishWork, getUserRole, isModeratorOrAdmin } from "../lib/access/roles";
 import {
   extractRelationId,
+  hasAuthorFilter,
   isContestStage,
   maskBlindEntry,
   type ContestStage,
@@ -29,6 +30,58 @@ export const ContestEntries: CollectionConfig = {
     useAsTitle: "title",
   },
   hooks: {
+    beforeOperation: [
+      async ({ args, operation, req }) => {
+        if (operation !== "read") {
+          return args;
+        }
+        if (req.context?.internal) {
+          return args;
+        }
+        if ("overrideAccess" in args && args.overrideAccess) {
+          return args;
+        }
+        if (isModeratorOrAdmin(getUserRole(req.user))) {
+          return args;
+        }
+
+        const where = "where" in args ? args.where : undefined;
+        if (!hasAuthorFilter(where)) {
+          return args;
+        }
+
+        if (!req.payload) {
+          throw new APIError(
+            "Фильтрация по автору недоступна до завершения конкурса.",
+            403,
+          );
+        }
+
+        const finishedContests = await req.payload.find({
+          collection: "contests",
+          where: { stage: { equals: "finished" } },
+          limit: 1000,
+          depth: 0,
+          overrideAccess: true,
+        });
+
+        const finishedContestIds = finishedContests.docs.map((doc) => doc.id);
+        if (finishedContestIds.length === 0) {
+          throw new APIError(
+            "Фильтрация по автору недоступна до завершения конкурса.",
+            403,
+          );
+        }
+
+        if ("where" in args && where) {
+          args.where = {
+            and: [where, { contest: { in: finishedContestIds } }],
+          };
+        }
+
+        return args;
+      },
+    ],
     beforeValidate: [
       async ({ data, operation, req, originalDoc }) => {
         if (!data) return data;
@@ -116,6 +169,44 @@ export const ContestEntries: CollectionConfig = {
         }
 
         return maskBlindEntry(doc, stage, false);
+      },
+    ],
+    beforeDelete: [
+      async ({ id, req }) => {
+        const isModerator = isModeratorOrAdmin(getUserRole(req.user));
+        if (isModerator || !req.payload) {
+          return;
+        }
+
+        const entry = await req.payload.findByID({
+          collection: "contest-entries",
+          id,
+          depth: 0,
+          overrideAccess: true,
+        });
+
+        if (!entry) {
+          return;
+        }
+
+        const contestId = extractRelationId(entry.contest);
+        if (contestId === null) {
+          throw new APIError("У работы не указан конкурс.", 400);
+        }
+
+        const contest = await req.payload.findByID({
+          collection: "contests",
+          id: contestId,
+          depth: 0,
+          overrideAccess: true,
+        });
+
+        if (!contest || contest.stage !== "submissions") {
+          throw new APIError(
+            "Удаление конкурсных работ доступно только на этапе приёма работ.",
+            403,
+          );
+        }
       },
     ],
   },

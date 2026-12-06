@@ -37,6 +37,28 @@ export function extractRelationId(value: unknown): string | number | null {
 }
 
 /**
+ * Recursively checks whether a Payload `where` query filters by `author` (or `author.*`).
+ */
+export function hasAuthorFilter(where: unknown): boolean {
+  if (!where || typeof where !== "object") {
+    return false;
+  }
+  if (Array.isArray(where)) {
+    return where.some((item) => hasAuthorFilter(item));
+  }
+  const record = where as Record<string, unknown>;
+  for (const key of Object.keys(record)) {
+    if (key === "author" || key.startsWith("author.")) {
+      return true;
+    }
+    if ((key === "and" || key === "or") && hasAuthorFilter(record[key])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Checks whether a user is allowed to cast a vote for a contest entry.
  * Voting is only allowed during the "voting" stage and self-voting is blocked.
  */
