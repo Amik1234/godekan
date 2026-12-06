@@ -5,6 +5,9 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { ru } from "@payloadcms/translations/languages/ru";
 import { buildConfig } from "payload";
 import { Comments } from "./collections/Comments";
+import { ContestEntries } from "./collections/ContestEntries";
+import { Contests } from "./collections/Contests";
+import { ContestVotes } from "./collections/ContestVotes";
 import { Posts } from "./collections/Posts";
 import { Reactions } from "./collections/Reactions";
 import { Users } from "./collections/Users";
@@ -18,7 +21,16 @@ export default buildConfig({
   admin: {
     user: Users.slug,
   },
-  collections: [Users, Works, Reactions, Comments, Posts],
+  collections: [
+    Users,
+    Works,
+    Reactions,
+    Comments,
+    Posts,
+    Contests,
+    ContestEntries,
+    ContestVotes,
+  ],
   editor: lexicalEditor(),
   i18n: {
     supportedLanguages: { ru },
