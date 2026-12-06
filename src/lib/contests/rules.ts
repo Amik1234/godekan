@@ -134,3 +134,17 @@ export function computeContestStandings(
     })
     .sort((a, b) => b.avgScore - a.avgScore || b.voteCount - a.voteCount);
 }
+
+/**
+ * Formats an ISO date string into a Russian locale date label.
+ */
+export function formatContestDate(isoDate: string | null): string | null {
+  if (!isoDate) return null;
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
