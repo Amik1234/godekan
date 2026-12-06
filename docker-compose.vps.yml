@@ -1,0 +1,42 @@
+name: godekan
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-godekan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-godekan}
+      POSTGRES_DB: ${POSTGRES_DB:-godekan}
+    volumes:
+      - godekan_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-godekan} -d ${POSTGRES_DB:-godekan}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GODEKAN_PORT:-3100}:3000"
+    environment:
+      DATABASE_URI: postgresql://${POSTGRES_USER:-godekan}:${POSTGRES_PASSWORD:-godekan}@postgres:5432/${POSTGRES_DB:-godekan}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      PAYLOAD_DB_PUSH: ${PAYLOAD_DB_PUSH:-true}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-https://godekandag.ru}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  godekan_postgres_data:
