@@ -8,6 +8,7 @@ import {
   WorkInteractions,
   type WorkCommentItem,
 } from "@/components/WorkInteractions";
+import { WorkReader } from "@/components/WorkReader";
 import { canModerateComment, getUserRole } from "@/lib/access/roles";
 import { LANGUAGE_LABELS } from "@/lib/languages";
 import {
@@ -213,16 +214,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
           )}
         </header>
 
-        <div
-          style={{
-            whiteSpace: "pre-wrap",
-            fontSize: "1.08rem",
-            lineHeight: 1.75,
-            color: "#1f1a16",
-          }}
-        >
-          {work.body}
-        </div>
+        <WorkReader body={work.body} />
       </article>
 
       <WorkInteractions

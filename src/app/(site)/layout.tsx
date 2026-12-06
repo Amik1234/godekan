@@ -1,33 +1,43 @@
 import type { Metadata } from "next";
+import { Inter, Noto_Serif } from "next/font/google";
 import type { ReactNode } from "react";
+import { Header } from "@/components/Header";
+import "../globals.css";
+
+const notoSerif = Noto_Serif({
+  subsets: ["cyrillic", "cyrillic-ext", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-serif",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["cyrillic", "cyrillic-ext", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Бумажный годекан",
-  description: "Литературный журнал и сообщество авторов",
+  description:
+    "Литературный журнал и сообщество авторов на языках Дагестана и русском языке",
 };
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ru">
-      <body
-        style={{
-          margin: 0,
-          backgroundColor: "#faf7f2",
-          color: "#1f1a16",
-          fontFamily:
-            'Georgia, "Times New Roman", Times, serif',
-          lineHeight: 1.6,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "920px",
-            margin: "0 auto",
-            padding: "2rem 1.25rem 4rem",
-          }}
-        >
-          {children}
-        </div>
+    <html lang="ru" className={`${notoSerif.variable} ${inter.variable}`}>
+      <body>
+        <Header />
+        <div className="godekan-shell">{children}</div>
+        <footer className="godekan-footer">
+          <div className="godekan-footer-inner">
+            <span>
+              «Бумажный годекан» – литературный журнал и сообщество авторов
+            </span>
+            <span>Проза, поэзия и критика на 9 языках</span>
+          </div>
+        </footer>
       </body>
     </html>
   );

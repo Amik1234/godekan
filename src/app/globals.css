@@ -1,0 +1,250 @@
+:root {
+  --bg-paper: #f6f2e9;
+  --bg-card: #fffdf8;
+  --bg-stone: #ece5d6;
+  --bg-stone-hover: #e3dac8;
+  --ink-primary: #1f1b17;
+  --ink-secondary: #4a4238;
+  --ink-muted: #685e52;
+  --border-stone: #d8cebe;
+  --border-strong: #bfb29e;
+  --accent-terracotta: #8a3f2b;
+  --accent-terracotta-soft: #f5ebe6;
+  --accent-slate: #2b4147;
+  --accent-slate-soft: #e8eef0;
+  --font-serif: var(--font-noto-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-serif);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--accent-slate);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-terracotta);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-terracotta);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+/* Header & Navigation */
+.godekan-header {
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-stone);
+  font-family: var(--font-sans);
+}
+
+.godekan-header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.godekan-brand {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--ink-primary);
+}
+
+.godekan-brand:hover {
+  color: var(--accent-terracotta);
+}
+
+.godekan-brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.godekan-brand-sub {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.godekan-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.godekan-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.godekan-nav-link:hover {
+  background-color: var(--bg-stone);
+  color: var(--ink-primary);
+}
+
+.godekan-nav-link[aria-current="page"] {
+  background-color: var(--ink-primary);
+  color: var(--bg-card);
+}
+
+/* Main Page Shell */
+.godekan-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.godekan-footer {
+  border-top: 1px solid var(--border-stone);
+  background-color: var(--bg-stone);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.godekan-footer-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+/* Reusable Surfaces & Typography Helpers */
+.godekan-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.godekan-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-stone);
+  background-color: var(--bg-card);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.godekan-pill:hover {
+  background-color: var(--bg-stone);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.godekan-meta {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+/* Work Reader Controls */
+.godekan-reader-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--border-stone);
+  border-radius: 6px;
+  background-color: var(--bg-paper);
+  font-family: var(--font-sans);
+}
+
+.godekan-reader-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.godekan-reader-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  height: 2rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--border-stone);
+  border-radius: 5px;
+  background-color: var(--bg-card);
+  color: var(--ink-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.godekan-reader-btn:hover:not(:disabled) {
+  background-color: var(--bg-stone);
+  border-color: var(--border-strong);
+}
+
+.godekan-reader-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
