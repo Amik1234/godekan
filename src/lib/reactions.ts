@@ -6,7 +6,7 @@ export const MOUNTAIN_REACTIONS = [
   { key: "dukh-gor", label: "Дух гор", emoji: "🏔️" },
   { key: "v-kopilku", label: "В копилку аула", emoji: "🏺" },
   { key: "banka-meda", label: "Банка мёда", emoji: "🍯" },
-  { key: "kurdyuk", label: "Курдюк", emoji: "🥩" },
+  { key: "kurdyuk", label: "Баран с курдюком", emoji: "🐏" },
   { key: "kinzhal", label: "Кинжал", emoji: "🗡️" },
   { key: "sedlo", label: "Седло", emoji: "🐎" },
   { key: "chuvyaki", label: "Чувяки", emoji: "🥾" },
