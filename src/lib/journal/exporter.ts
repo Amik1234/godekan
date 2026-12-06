@@ -18,6 +18,21 @@ export interface ExportableIssue {
 }
 
 /**
+ * Validates and normalizes the requested export format.
+ */
+export function resolveExportFormat(
+  formatParam: string | null,
+): "epub" | "html" | null {
+  if (formatParam === null || formatParam === "" || formatParam === "epub") {
+    return "epub";
+  }
+  if (formatParam === "html") {
+    return "html";
+  }
+  return null;
+}
+
+/**
  * Escapes XML and HTML special characters to prevent markup/XSS injection.
  */
 export function escapeXml(input: string): string {
