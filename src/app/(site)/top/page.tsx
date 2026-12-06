@@ -39,13 +39,24 @@ export default async function TopPage({ searchParams }: TopPageProps) {
 
   return (
     <main>
-      <header style={{ marginBottom: "1.5rem" }}>
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-          ТОП лучших работ
-        </h1>
-        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
-          Рейтинг произведений по откликам читателей, обсуждениям и свежести публикации.
-        </p>
+      <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/top-trophy.jpg"
+              alt="Кубачинская чаша рейтинга"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Рейтинг читателей</p>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.35rem" }}>
+              ТОП лучших работ
+            </h1>
+            <p className="godekan-subtitle">
+              Рейтинг произведений по откликам читателей, обсуждениям и свежести публикации.
+            </p>
+          </div>
+        </div>
       </header>
 
       <nav

@@ -35,11 +35,21 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
   return (
     <main style={{ display: "grid", gap: "1.5rem" }}>
       <header className="godekan-hero">
-        <p className="godekan-kicker">Библиотека альманаха</p>
-        <h1 className="godekan-h1">Публикации годекана</h1>
-        <p className="godekan-subtitle">
-          Проза, поэзия, рецензии, малая форма и подборки на языках Дагестана и русском языке.
-        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/works-library.jpg"
+              alt="Библиотека Бумажного годекана"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Библиотека альманаха</p>
+            <h1 className="godekan-h1">Публикации годекана</h1>
+            <p className="godekan-subtitle">
+              Проза, поэзия, рецензии, малая форма и подборки на языках Дагестана и русском языке.
+            </p>
+          </div>
+        </div>
       </header>
 
       <div style={{ display: "grid", gap: "0.75rem" }}>

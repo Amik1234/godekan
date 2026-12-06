@@ -9,13 +9,24 @@ export default async function PeoplePage() {
 
   return (
     <main>
-      <header style={{ marginBottom: "2rem" }}>
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-          Люди годекана
-        </h1>
-        <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
-          Каталог авторов, рассказчиков и читателей сообщества «Бумажный годекан».
-        </p>
+      <header className="godekan-hero" style={{ marginBottom: "1.75rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/hall-eagles.jpg"
+              alt="Сообщество авторов годекана"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Сообщество клуба</p>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.35rem" }}>
+              Люди годекана
+            </h1>
+            <p className="godekan-subtitle">
+              Каталог авторов, рассказчиков и читателей сообщества «Бумажный годекан».
+            </p>
+          </div>
+        </div>
       </header>
 
       {unavailable ? (

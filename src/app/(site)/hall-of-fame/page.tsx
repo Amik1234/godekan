@@ -14,29 +14,39 @@ export default async function HallOfFamePage() {
   return (
     <main>
       <header
+        className="godekan-hero"
         style={{
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "space-between",
-          alignItems: "flex-start",
+          alignItems: "center",
           gap: "1rem",
           marginBottom: "1.5rem",
         }}
       >
-        <div>
-          <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-            Зал славы Годекана
-          </h1>
-          <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
-            Ранги мастеров слова, призёры литературных дуэлей и победители конкурсов.
-          </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "72px", height: "72px" }}>
+            <img
+              src="/images/hall-eagles.jpg"
+              alt="Горный орёл Зала славы"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Почёт и звания</p>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.35rem" }}>
+              Зал славы Годекана
+            </h1>
+            <p className="godekan-subtitle">
+              Ранги мастеров слова, призёры литературных дуэлей и победители конкурсов.
+            </p>
+          </div>
         </div>
 
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          <Link href="/duels" className="godekan-pill">
+          <Link href="/duels" className="godekan-btn">
             Арена дуэлей
           </Link>
-          <Link href="/contests" className="godekan-pill">
+          <Link href="/contests" className="godekan-btn">
             Конкурсы
           </Link>
         </div>
