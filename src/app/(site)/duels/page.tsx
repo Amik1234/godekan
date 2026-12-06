@@ -68,24 +68,33 @@ export default async function DuelsPage({ searchParams }: DuelsPageProps) {
   return (
     <main>
       <header
+        className="godekan-hero"
         style={{
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "space-between",
-          alignItems: "flex-start",
+          alignItems: "center",
           gap: "1rem",
           marginBottom: "1.5rem",
         }}
       >
-        <div>
-          <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-            Арена литературных дуэлей
-          </h1>
-          <p style={{ margin: 0, color: "#5c5146" }}>
-            Открытые вызовы, состязания на заданную тему и читательское голосование.
-          </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "68px", height: "68px" }}>
+            <img
+              src="/images/duels-crest.jpg"
+              alt="Герб арены дуэлей"
+            />
+          </div>
+          <div>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.35rem" }}>
+              Арена литературных дуэлей
+            </h1>
+            <p className="godekan-subtitle">
+              Открытые вызовы, состязания на заданную тему и читательское голосование.
+            </p>
+          </div>
         </div>
-        <Link href="/hall-of-fame" className="godekan-pill">
+        <Link href="/hall-of-fame" className="godekan-btn">
           Зал славы и ранги
         </Link>
       </header>

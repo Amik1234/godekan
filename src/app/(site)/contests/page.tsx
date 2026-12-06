@@ -23,13 +23,23 @@ export default async function ContestsPage() {
 
   return (
     <main>
-      <header style={{ marginBottom: "1.5rem" }}>
-        <h1 style={{ fontSize: "2rem", margin: "0 0 0.5rem" }}>
-          Литературные конкурсы
-        </h1>
-        <p style={{ margin: 0, color: "#5c5146" }}>
-          Слепые конкурсы прозы и поэзии: имена авторов открываются только после подведения итогов.
-        </p>
+      <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div className="godekan-vignette" style={{ width: "68px", height: "68px" }}>
+            <img
+              src="/images/contests-laurel.jpg"
+              alt="Виньетка литературных конкурсов"
+            />
+          </div>
+          <div>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.35rem" }}>
+              Литературные конкурсы
+            </h1>
+            <p className="godekan-subtitle">
+              Слепые конкурсы прозы и поэзии: имена авторов открываются только после подведения итогов.
+            </p>
+          </div>
+        </div>
       </header>
 
       {unavailable ? (

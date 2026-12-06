@@ -384,8 +384,72 @@ textarea {
   color: var(--border-strong);
 }
 
+/* Editorial Artwork & Vignettes */
+.godekan-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.95fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.godekan-artwork-frame {
+  margin: 0;
+  padding: 6px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+}
+
+.godekan-artwork-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.godekan-artwork-caption {
+  margin: 0.45rem 0 0.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.godekan-issue-spread {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.godekan-vignette {
+  width: 52px;
+  height: 52px;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background-color: var(--bg-card);
+  flex-shrink: 0;
+}
+
+.godekan-vignette img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
 @media (max-width: 860px) {
-  .godekan-spread {
+  .godekan-spread,
+  .godekan-masthead {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .godekan-issue-spread {
     grid-template-columns: 1fr;
   }
 }

@@ -61,77 +61,91 @@ export default async function HomePage() {
 
   return (
     <main style={{ display: "grid", gap: "1.75rem" }}>
-      <section className="godekan-hero" style={{ padding: "2rem 1.75rem" }}>
-        <p className="godekan-kicker">Литературный альманах и клуб авторов</p>
-        <h1 className="godekan-h1" style={{ marginBottom: "0.75rem" }}>
-          Бумажный годекан
-        </h1>
-        <p className="godekan-subtitle" style={{ marginBottom: "1.25rem" }}>
-          Пространство современной литературы Дагестана и Кавказа. Проза,
-          поэзия, переводы, рецензии и авторские заметки на 9 языках.
-        </p>
+      <section className="godekan-hero" style={{ padding: "1.75rem" }}>
+        <div className="godekan-masthead">
+          <div>
+            <p className="godekan-kicker">Литературный альманах и клуб авторов</p>
+            <h1 className="godekan-h1" style={{ marginBottom: "0.75rem" }}>
+              Бумажный годекан
+            </h1>
+            <p className="godekan-subtitle" style={{ marginBottom: "1.25rem" }}>
+              Пространство современной литературы Дагестана и Кавказа. Проза,
+              поэзия, переводы, рецензии и авторские заметки на 9 языках.
+            </p>
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "0.6rem",
-            marginBottom: "1rem",
-          }}
-        >
-          <Link href="/works" className="godekan-btn godekan-btn-primary">
-            Читать произведения
-          </Link>
-          <Link href="/cabinet" className="godekan-btn">
-            Опубликовать текст
-          </Link>
-          <Link href="/top" className="godekan-btn">
-            Открыть ТОП месяца
-          </Link>
-          <Link href="/poster" className="godekan-btn">
-            Памятка авторам
-          </Link>
-        </div>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "0.6rem",
+                marginBottom: "1rem",
+              }}
+            >
+              <Link href="/works" className="godekan-btn godekan-btn-primary">
+                Читать произведения
+              </Link>
+              <Link href="/cabinet" className="godekan-btn">
+                Опубликовать текст
+              </Link>
+              <Link href="/top" className="godekan-btn">
+                Открыть ТОП месяца
+              </Link>
+              <Link href="/poster" className="godekan-btn">
+                Памятка авторам
+              </Link>
+            </div>
 
-        <form
-          method="get"
-          action="/search"
-          style={{
-            display: "flex",
-            gap: "0.5rem",
-            flexWrap: "wrap",
-            marginBottom: "0.9rem",
-            maxWidth: "560px",
-          }}
-        >
-          <input
-            type="search"
-            name="q"
-            placeholder="Найти произведение или автора..."
-            aria-label="Поиск по библиотеке"
-            style={{
-              flex: "1 1 220px",
-              padding: "0.5rem 0.75rem",
-              borderRadius: "4px",
-              border: "1px solid var(--border-strong)",
-              backgroundColor: "var(--bg-paper)",
-              fontSize: "0.92rem",
-            }}
-          />
-          <button type="submit" className="godekan-btn">
-            Найти
-          </button>
-        </form>
+            <form
+              method="get"
+              action="/search"
+              style={{
+                display: "flex",
+                gap: "0.5rem",
+                flexWrap: "wrap",
+                marginBottom: "0.9rem",
+                maxWidth: "560px",
+              }}
+            >
+              <input
+                type="search"
+                name="q"
+                placeholder="Найти произведение или автора..."
+                aria-label="Поиск по библиотеке"
+                style={{
+                  flex: "1 1 200px",
+                  padding: "0.5rem 0.75rem",
+                  borderRadius: "4px",
+                  border: "1px solid var(--border-strong)",
+                  backgroundColor: "var(--bg-paper)",
+                  fontSize: "0.92rem",
+                }}
+              />
+              <button type="submit" className="godekan-btn">
+                Найти
+              </button>
+            </form>
 
-        <div
-          className="godekan-meta"
-          style={{ display: "flex", gap: "1.1rem", flexWrap: "wrap" }}
-        >
-          <span>Произведений: {worksResult.works.length}</span>
-          <span>Участников: {peopleResult.people.length}</span>
-          <span>
-            Активных языков: {activeLanguagesCount} из {LANGUAGES.length}
-          </span>
+            <div
+              className="godekan-meta"
+              style={{ display: "flex", gap: "1.1rem", flexWrap: "wrap" }}
+            >
+              <span>Произведений: {worksResult.works.length}</span>
+              <span>Участников: {peopleResult.people.length}</span>
+              <span>
+                Активных языков: {activeLanguagesCount} из {LANGUAGES.length}
+              </span>
+            </div>
+          </div>
+
+          <figure className="godekan-artwork-frame">
+            <img
+              src="/images/hero-godekan.jpg"
+              alt="Каменный годекан в горном ауле Дагестана на рассвете, книжная гравюра"
+            />
+            <figcaption className="godekan-artwork-caption">
+              Литография альманаха «Бумажный годекан»
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -160,32 +174,42 @@ export default async function HomePage() {
               style={{ borderTop: "3px solid var(--accent-ochre)" }}
               aria-labelledby="latest-issue-heading"
             >
-              <p className="godekan-kicker">
-                Свежий выпуск журнала · №{latestIssue.issueNumber}
-              </p>
-              <h2 id="latest-issue-heading" style={{ margin: "0.2rem 0 0.5rem" }}>
-                <Link href={`/journal/${latestIssue.slug}`} className="godekan-link">
-                  {latestIssue.title}
-                </Link>
-              </h2>
-              {latestIssue.editorialNote && (
-                <p style={{ margin: "0 0 0.85rem", color: "var(--ink-secondary)" }}>
-                  {latestIssue.editorialNote}
-                </p>
-              )}
-              <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-                <Link
-                  href={`/journal/${latestIssue.slug}`}
-                  className="godekan-btn godekan-btn-primary"
-                >
-                  Читать выпуск
-                </Link>
-                <a
-                  href={`/api/journal/${latestIssue.slug}/export?format=epub`}
-                  className="godekan-btn"
-                >
-                  Скачать EPUB
-                </a>
+              <div className="godekan-issue-spread">
+                <div className="godekan-artwork-frame">
+                  <img
+                    src="/images/journal-cover.jpg"
+                    alt={`Обложка выпуска №${latestIssue.issueNumber}`}
+                  />
+                </div>
+                <div>
+                  <p className="godekan-kicker">
+                    Свежий выпуск журнала · №{latestIssue.issueNumber}
+                  </p>
+                  <h2 id="latest-issue-heading" style={{ margin: "0.2rem 0 0.5rem" }}>
+                    <Link href={`/journal/${latestIssue.slug}`} className="godekan-link">
+                      {latestIssue.title}
+                    </Link>
+                  </h2>
+                  {latestIssue.editorialNote && (
+                    <p style={{ margin: "0 0 0.85rem", color: "var(--ink-secondary)" }}>
+                      {latestIssue.editorialNote}
+                    </p>
+                  )}
+                  <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+                    <Link
+                      href={`/journal/${latestIssue.slug}`}
+                      className="godekan-btn godekan-btn-primary"
+                    >
+                      Читать выпуск
+                    </Link>
+                    <a
+                      href={`/api/journal/${latestIssue.slug}/export?format=epub`}
+                      className="godekan-btn"
+                    >
+                      Скачать EPUB
+                    </a>
+                  </div>
+                </div>
               </div>
             </section>
           )}
@@ -363,14 +387,23 @@ export default async function HomePage() {
             <div
               style={{
                 display: "flex",
-                alignItems: "baseline",
+                alignItems: "center",
                 justifyContent: "space-between",
+                gap: "0.75rem",
                 marginBottom: "0.65rem",
               }}
             >
-              <h2 style={{ fontSize: "1.18rem", margin: 0 }}>
-                Активные конкурсы
-              </h2>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                <div className="godekan-vignette">
+                  <img
+                    src="/images/contests-laurel.jpg"
+                    alt="Виньетка литературных конкурсов"
+                  />
+                </div>
+                <h2 style={{ fontSize: "1.18rem", margin: 0 }}>
+                  Активные конкурсы
+                </h2>
+              </div>
               <Link href="/contests" className="godekan-meta">
                 Все
               </Link>
@@ -408,14 +441,23 @@ export default async function HomePage() {
             <div
               style={{
                 display: "flex",
-                alignItems: "baseline",
+                alignItems: "center",
                 justifyContent: "space-between",
+                gap: "0.75rem",
                 marginBottom: "0.65rem",
               }}
             >
-              <h2 style={{ fontSize: "1.18rem", margin: 0 }}>
-                Дуэли 2.0
-              </h2>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                <div className="godekan-vignette">
+                  <img
+                    src="/images/duels-crest.jpg"
+                    alt="Герб поэтических дуэлей"
+                  />
+                </div>
+                <h2 style={{ fontSize: "1.18rem", margin: 0 }}>
+                  Дуэли 2.0
+                </h2>
+              </div>
               <Link href="/duels" className="godekan-meta">
                 Все
               </Link>

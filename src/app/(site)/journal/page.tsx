@@ -20,12 +20,22 @@ export default async function JournalPage() {
   return (
     <main className="godekan-container" style={{ paddingBlock: "2rem" }}>
       <header className="godekan-hero" style={{ marginBottom: "1.5rem" }}>
-        <p className="godekan-kicker">Онлайн-журнал и электронные сборники</p>
-        <h1 className="godekan-h1">Журнал «Бумажный годекан»</h1>
-        <p className="godekan-subtitle">
-          Периодические номера с лучшими произведениями авторов клуба. Каждый выпуск
-          можно читать онлайн или скачать в формате EPUB и версии для печати (PDF).
-        </p>
+        <div className="godekan-issue-spread">
+          <div className="godekan-artwork-frame">
+            <img
+              src="/images/journal-cover.jpg"
+              alt="Обложка альманаха Бумажный годекан"
+            />
+          </div>
+          <div>
+            <p className="godekan-kicker">Онлайн-журнал и электронные сборники</p>
+            <h1 className="godekan-h1">Журнал «Бумажный годекан»</h1>
+            <p className="godekan-subtitle">
+              Периодические номера с лучшими произведениями авторов клуба. Каждый выпуск
+              можно читать онлайн или скачать в формате EPUB и версии для печати (PDF).
+            </p>
+          </div>
+        </div>
       </header>
 
       {unavailable ? (
