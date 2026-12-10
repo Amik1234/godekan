@@ -187,6 +187,7 @@ export interface Work {
   author: number | User;
   originalWork?: (number | null) | Work;
   coverImage?: (number | null) | Media;
+  sourceFile?: (number | null) | Media;
   status: 'draft' | 'pending' | 'published';
   updatedAt: string;
   createdAt: string;
@@ -570,6 +571,7 @@ export interface WorksSelect<T extends boolean = true> {
   author?: T;
   originalWork?: T;
   coverImage?: T;
+  sourceFile?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;

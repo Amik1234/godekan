@@ -78,6 +78,7 @@ export async function POST(request: Request) {
         status: check.data.status,
         ...(check.data.originalWork ? { originalWork: check.data.originalWork } : {}),
         ...(check.data.coverImage ? { coverImage: check.data.coverImage } : {}),
+        ...(check.data.sourceFile ? { sourceFile: check.data.sourceFile } : {}),
         slug: `${baseSlug}-${Date.now().toString(36)}`,
         author: Number(user.id),
       },

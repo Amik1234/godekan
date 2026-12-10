@@ -333,6 +333,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
               ? { title: work.originalWork.title, body: work.originalWork.body }
               : null
           }
+          sourceFile={work.sourceFile}
         />
       </article>
 

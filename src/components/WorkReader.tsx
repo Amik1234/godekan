@@ -14,9 +14,13 @@ import {
   type ReaderTheme,
 } from "@/lib/readerPrefs";
 
+import { DocumentViewer } from "@/components/DocumentViewer";
+import type { WorkSourceFileRef } from "@/lib/works";
+
 interface WorkReaderProps {
   body: string;
   originalWork?: { title: string; body: string } | null;
+  sourceFile?: WorkSourceFileRef | null;
 }
 
 const THEME_STYLES: Record<
@@ -43,9 +47,15 @@ const THEME_STYLES: Record<
   },
 };
 
-export function WorkReader({ body, originalWork = null }: WorkReaderProps) {
+export function WorkReader({
+  body,
+  originalWork = null,
+  sourceFile = null,
+}: WorkReaderProps) {
   const chapters = useMemo(() => parseWorkChapters(body), [body]);
   const hasMultipleChapters = chapters.length > 1;
+
+  const [readerMode, setReaderMode] = useState<"text" | "document">("text");
 
   const [fontSize, setFontSize] = useState<number>(READER_FONT_SIZE_DEFAULT);
   const [lineHeight, setLineHeight] = useState<ReaderLineHeight>(1.8);
@@ -120,6 +130,38 @@ export function WorkReader({ body, originalWork = null }: WorkReaderProps) {
 
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
+      {sourceFile && (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.5rem",
+            alignItems: "center",
+            paddingBottom: "0.5rem",
+            borderBottom: "1px solid var(--border-stone)",
+          }}
+        >
+          <button
+            type="button"
+            className={readerMode === "text" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+            onClick={() => setReaderMode("text")}
+          >
+            📖 Текстовая читалка
+          </button>
+          <button
+            type="button"
+            className={readerMode === "document" ? "godekan-btn godekan-btn-primary" : "godekan-btn"}
+            onClick={() => setReaderMode("document")}
+          >
+            📄 Оригинал ({sourceFile.kind === "pdf" ? "PDF" : "Word"})
+          </button>
+        </div>
+      )}
+
+      {readerMode === "document" && sourceFile ? (
+        <DocumentViewer file={sourceFile} />
+      ) : (
+        <>
       <div
         className="godekan-reader-toolbar"
         role="region"
@@ -418,6 +460,8 @@ export function WorkReader({ body, originalWork = null }: WorkReaderProps) {
             Следующая глава →
           </button>
         </div>
+      )}
+        </>
       )}
     </div>
   );

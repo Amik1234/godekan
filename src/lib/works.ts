@@ -17,6 +17,14 @@ export interface OriginalWorkRef {
   body?: string;
 }
 
+export interface WorkSourceFileRef {
+  id: string;
+  url: string;
+  filename: string;
+  mimeType: string;
+  kind: "pdf" | "docx";
+}
+
 export interface WorkItem {
   id: string | number;
   title: string;
@@ -28,6 +36,7 @@ export interface WorkItem {
   author: WorkAuthorRef | null;
   originalWork: OriginalWorkRef | null;
   coverUrl: string | null;
+  sourceFile: WorkSourceFileRef | null;
   chapterCount: number;
   reactionCount: number;
   commentCount: number;
@@ -77,6 +86,34 @@ function toCoverUrl(value: unknown): string | null {
   return null;
 }
 
+function toSourceFileRef(value: unknown): WorkSourceFileRef | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const id = record.id !== undefined && record.id !== null ? String(record.id) : "";
+  if (!id) return null;
+  const filename =
+    typeof record.filename === "string" && record.filename
+      ? record.filename
+      : `book-${id}`;
+  const mimeType =
+    typeof record.mimeType === "string" && record.mimeType
+      ? record.mimeType
+      : filename.toLowerCase().endsWith(".pdf")
+        ? "application/pdf"
+        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  const kind: "pdf" | "docx" =
+    mimeType.toLowerCase().includes("pdf") || filename.toLowerCase().endsWith(".pdf")
+      ? "pdf"
+      : "docx";
+  return {
+    id,
+    url: `/api/book-files/${id}`,
+    filename,
+    mimeType,
+    kind,
+  };
+}
+
 function toWorkItem(doc: Record<string, unknown>): WorkItem {
   const body = typeof doc.body === "string" ? doc.body : "";
   return {
@@ -94,6 +131,7 @@ function toWorkItem(doc: Record<string, unknown>): WorkItem {
     author: toAuthorRef(doc.author),
     originalWork: toOriginalWorkRef(doc.originalWork),
     coverUrl: toCoverUrl(doc.coverImage),
+    sourceFile: toSourceFileRef(doc.sourceFile),
     chapterCount: parseWorkChapters(body).length,
     reactionCount: 0,
     commentCount: 0,

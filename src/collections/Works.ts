@@ -225,6 +225,13 @@ export const Works: CollectionConfig = {
       label: "Обложка книги",
     },
     {
+      name: "sourceFile",
+      type: "upload",
+      relationTo: "media",
+      required: false,
+      label: "Файл книги (PDF или Word)",
+    },
+    {
       name: "status",
       type: "select",
       required: true,

@@ -50,6 +50,7 @@ export async function PATCH(
         status: check.data.status,
         originalWork: check.data.originalWork,
         coverImage: check.data.coverImage,
+        sourceFile: check.data.sourceFile,
       },
     });
 

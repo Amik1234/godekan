@@ -37,6 +37,9 @@ export interface CabinetWorkItem {
   originalWorkId: string;
   coverImageId: string;
   coverUrl: string | null;
+  sourceFileId: string;
+  sourceFileUrl: string | null;
+  sourceFileName: string | null;
   authorName?: string;
 }
 
@@ -88,6 +91,22 @@ function mapWorkItem(doc: Record<string, unknown>): CabinetWorkItem {
       ? (rawCover as { url: string }).url
       : null;
 
+  const rawSourceFile = doc.sourceFile;
+  const sourceFileId =
+    rawSourceFile && typeof rawSourceFile === "object" && "id" in rawSourceFile
+      ? String((rawSourceFile as { id: unknown }).id)
+      : rawSourceFile !== undefined && rawSourceFile !== null
+        ? String(rawSourceFile)
+        : "";
+  const sourceFileUrl = sourceFileId ? `/api/book-files/${sourceFileId}` : null;
+  const sourceFileName =
+    rawSourceFile &&
+    typeof rawSourceFile === "object" &&
+    "filename" in rawSourceFile &&
+    typeof (rawSourceFile as { filename?: unknown }).filename === "string"
+      ? (rawSourceFile as { filename: string }).filename
+      : null;
+
   return {
     id: String(doc.id ?? ""),
     title: typeof doc.title === "string" ? doc.title : "",
@@ -99,6 +118,9 @@ function mapWorkItem(doc: Record<string, unknown>): CabinetWorkItem {
     originalWorkId,
     coverImageId,
     coverUrl,
+    sourceFileId,
+    sourceFileUrl,
+    sourceFileName,
     authorName:
       authorObj && typeof authorObj.name === "string" ? authorObj.name : undefined,
   };

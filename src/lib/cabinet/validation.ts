@@ -10,6 +10,7 @@ export interface CabinetWorkPayload {
   status: WorkStatus;
   originalWork: number | null;
   coverImage: number | null;
+  sourceFile: number | null;
 }
 
 export interface CabinetProfilePayload {
@@ -78,6 +79,18 @@ export function validateCabinetWorkInput(raw: Record<string, unknown>):
       ? parsedCover
       : null;
 
+  const rawSourceFile = raw.sourceFile;
+  const parsedSourceFile =
+    rawSourceFile === null || rawSourceFile === undefined || rawSourceFile === ""
+      ? null
+      : Number(rawSourceFile);
+  const sourceFile =
+    parsedSourceFile !== null &&
+    Number.isInteger(parsedSourceFile) &&
+    parsedSourceFile > 0
+      ? parsedSourceFile
+      : null;
+
   return {
     valid: true,
     data: {
@@ -88,6 +101,7 @@ export function validateCabinetWorkInput(raw: Record<string, unknown>):
       status,
       originalWork,
       coverImage,
+      sourceFile,
     },
   };
 }

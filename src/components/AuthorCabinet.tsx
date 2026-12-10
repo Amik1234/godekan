@@ -54,6 +54,10 @@ export function AuthorCabinet({
   const [coverImageId, setCoverImageId] = useState("");
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [coverUploading, setCoverUploading] = useState(false);
+  const [sourceFileId, setSourceFileId] = useState("");
+  const [sourceFileName, setSourceFileName] = useState<string | null>(null);
+  const [docImporting, setDocImporting] = useState(false);
+  const [docImportMessage, setDocImportMessage] = useState<string | null>(null);
   const [workMessage, setWorkMessage] = useState<string | null>(null);
   const [workError, setWorkError] = useState<string | null>(null);
   const [workPending, setWorkPending] = useState(false);
@@ -76,6 +80,9 @@ export function AuthorCabinet({
     setOriginalWorkId(w.originalWorkId);
     setCoverImageId(w.coverImageId);
     setCoverUrl(w.coverUrl);
+    setSourceFileId(w.sourceFileId);
+    setSourceFileName(w.sourceFileName);
+    setDocImportMessage(null);
     setWorkError(null);
     setWorkMessage(null);
     setTab("new");
@@ -91,6 +98,61 @@ export function AuthorCabinet({
     setOriginalWorkId("");
     setCoverImageId("");
     setCoverUrl(null);
+    setSourceFileId("");
+    setSourceFileName(null);
+    setDocImportMessage(null);
+  }
+
+  async function handleDocumentImport(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setDocImporting(true);
+    setWorkError(null);
+    setDocImportMessage(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/cabinet/import-document", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setWorkError(data.error ?? "Не удалось импортировать файл.");
+        return;
+      }
+
+      const uploadedId = String(data.media?.id ?? "");
+      const uploadedName =
+        typeof data.media?.filename === "string" ? data.media.filename : file.name;
+      setSourceFileId(uploadedId);
+      setSourceFileName(uploadedName);
+
+      if (!title.trim() && typeof data.suggestedTitle === "string" && data.suggestedTitle) {
+        setTitle(data.suggestedTitle);
+      }
+
+      const extracted = typeof data.extractedText === "string" ? data.extractedText : "";
+      if (extracted) {
+        setBody(extracted);
+        const chaptersInfo =
+          typeof data.chapterCount === "number" && data.chapterCount > 1
+            ? `, глав распознано: ${data.chapterCount}`
+            : "";
+        setDocImportMessage(
+          `Файл «${uploadedName}» загружен, текст извлечён (${extracted.length} симв.${chaptersInfo}).`,
+        );
+      } else {
+        setDocImportMessage(
+          `Файл «${uploadedName}» прикреплён для читалки (текстовый слой не найден, при необходимости заполните текст вручную).`,
+        );
+      }
+    } catch {
+      setWorkError("Ошибка соединения при импорте документа.");
+    } finally {
+      setDocImporting(false);
+      e.target.value = "";
+    }
   }
 
   async function handleCoverFileChange(e: ChangeEvent<HTMLInputElement>) {
@@ -143,6 +205,7 @@ export function AuthorCabinet({
           status,
           originalWork: originalWorkId || null,
           coverImage: coverImageId ? Number(coverImageId) : null,
+          sourceFile: sourceFileId ? Number(sourceFileId) : null,
         }),
       });
       const data = await res.json();
@@ -163,6 +226,9 @@ export function AuthorCabinet({
         originalWorkId,
         coverImageId,
         coverUrl,
+        sourceFileId,
+        sourceFileUrl: sourceFileId ? `/api/book-files/${sourceFileId}` : null,
+        sourceFileName,
       };
 
       setWorks((prev) =>
@@ -476,6 +542,56 @@ export function AuthorCabinet({
             {editingId ? "Редактировать произведение" : "Опубликовать произведение"}
           </h2>
           <form onSubmit={handleSaveWork} style={{ display: "grid", gap: "1rem" }}>
+            <div
+              style={{
+                padding: "0.85rem",
+                borderRadius: "8px",
+                border: "1px dashed var(--border-stone)",
+                background: "var(--bg-elevated)",
+                display: "grid",
+                gap: "0.45rem",
+              }}
+            >
+              <strong style={{ fontSize: "0.95rem" }}>
+                Импорт из Word (.docx) или PDF (до 25 МБ)
+              </strong>
+              <span className="godekan-muted" style={{ fontSize: "0.86rem" }}>
+                Загрузите готовый файл книги: текст и главы подставятся в редактор, а сам файл откроется во встроенной читалке PDF/Word.
+              </span>
+              <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
+                <input
+                  type="file"
+                  accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  disabled={docImporting}
+                  onChange={handleDocumentImport}
+                />
+                {docImporting && (
+                  <span className="godekan-muted" style={{ fontSize: "0.86rem" }}>
+                    Обработка документа…
+                  </span>
+                )}
+                {sourceFileId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSourceFileId("");
+                      setSourceFileName(null);
+                      setDocImportMessage(null);
+                    }}
+                    className="godekan-btn"
+                    style={{ minHeight: "32px", padding: "0.25rem 0.65rem", fontSize: "0.84rem" }}
+                  >
+                    Убрать прикреплённый файл{sourceFileName ? ` (${sourceFileName})` : ""}
+                  </button>
+                )}
+              </div>
+              {docImportMessage && (
+                <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--accent-indigo)" }}>
+                  {docImportMessage}
+                </p>
+              )}
+            </div>
+
             <label style={{ display: "grid", gap: "0.35rem" }}>
               <span>Название</span>
               <input

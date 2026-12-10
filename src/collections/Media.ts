@@ -19,7 +19,15 @@ export const Media: CollectionConfig = {
   },
   upload: {
     staticDir: path.resolve(process.cwd(), "media"),
-    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"],
+    mimeTypes: [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/avif",
+      "image/gif",
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ],
   },
   fields: [
     {
